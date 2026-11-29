@@ -1,0 +1,137 @@
+---
+title: |
+  Extended Figure XX - External Lung Cancer Cohort, ACoA Pathway and ICB Outcome
+format:
+  html:
+    css: styles.css
+---
+
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+#| label: library_data_imports
+
+library(tidyverse)
+library(ggplot2)
+library(survival)
+library(survminer)
+
+
+```
+
+The External Lung Cancer Cohort is the non-small cell lung cancer cohort of Derosa et al. (Cell 2024; BioProject PRJNA1023797): 499 patients with a baseline stool metagenome, treated with ICB. Butyrate-production genes were quantified with the same ShortBRED markers as the other cohorts (see external_lung_data_prep.R).
+
+```{r}
+#| warning: false
+#| echo: false
+#| label: load_data
+external_lung <- readRDS("../data/external_lung_metadata.rds")
+```
+
+### Panel A
+
+Survival in the External Lung Cancer Cohort (n = 499) by ACoA pathway gene abundance in stool above/below the median.
+
+First for overall survival (OS):
+
+```{r}
+#| warning: false
+#| label: panel_a_os
+#| echo: false
+#| include: true
+
+fit<- survfit(Surv(tt_os_months, event_os) ~ med_p, data = external_lung)
+names(fit$strata) <- gsub("med_p=", "", names(fit$strata))
+p <- ggsurvplot(fit,  size = 1,  # change line size
+           linetype = "solid", # use solid line
+           break.time.by = 12, # break time axis by 12 months
+           palette = c("aquamarine4", "coral4"), # custom color palette
+           conf.int = TRUE, # Add confidence interval
+           pval = TRUE, # Add p-value,
+           legend.title="",
+           risk.table = TRUE, risk.table.y.text.col = TRUE,
+           ylab = "Survival %",
+           xlab = "Time (Months)",
+           xlim = c(0,48)
+           )
+print(p)
+
+```
+
+Then looking at Progression Free Survival (PFS) instead of OS:
+
+```{r}
+#| warning: false
+#| echo: false
+#| include: true
+#| label: panel_a_pfs
+
+
+fit<- survfit(Surv(tt_pfs_months, pfs_event) ~ med_p, data = external_lung)
+names(fit$strata) <- gsub("med_p=", "", names(fit$strata))
+p <- ggsurvplot(fit,  size = 1,  # change line size
+           linetype = "solid", # use solid line
+           break.time.by = 12, # break time axis by 12 months
+           palette = c("aquamarine4", "coral4"), # custom color palette
+           conf.int = TRUE, # Add confidence interval
+           pval = TRUE, # Add p-value,
+           legend.title="",
+           risk.table = TRUE, risk.table.y.text.col = TRUE,
+           ylab = "Survival %",
+           xlab = "Time (Months)",
+           xlim = c(0,48)
+           )
+print(p)
+```
+
+### Multivariable Cox models
+
+Adjusted for the same covariates as the Mixed Solid Tumor Cohort (age, performance status, BMI and smoking status); stratified by cohort since there were several cohorts included in the original analysis . Missing performance status (34 patients) and smoking status (8) were imputed to the modal value and BMI (14) to the median, so all 499 patients enter every model. Each log-fold increase in ACoA pathway gene abundance was associated with a HR for OS of 0.84 (95% CI, 0.75-0.95; p = 0.005).
+```{r}
+#| warning: false
+#| echo: true
+#| include: true
+#| label: acoa_multivariate_os
+
+cox_os_lung_mv <- coxph(Surv(tt_os_months, event_os)~test_v+age10+strata(cohort)+imputed_ecog+ imputed_bmi + imputed_smoking_status, external_lung %>% mutate(test_v = log1p(pyruvate)))
+
+variable = "test_v"
+sum_os_lung_mv <- summary(cox_os_lung_mv)
+cat(paste(
+  "-----------------------------------------------\n\np value log(ACoA), OS:",
+  round(sum_os_lung_mv$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_os_lung_mv$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_os_lung_mv$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_os_lung_mv$conf.int[variable, "upper .95"],digits = 2),
+  "]"
+))
+```
+We observe a HR for PFS of 0.82 (95% CI, 0.73-0.91; p < 0.001).
+```{r}
+#| warning: false
+#| echo: true
+#| include: true
+#| label: acoa_multivariate_pfs
+
+cox_pfs_lung_mv <- coxph(Surv(tt_pfs_months, pfs_event)~test_v+age10+strata(cohort)+imputed_ecog+ imputed_bmi + imputed_smoking_status, external_lung %>% mutate(test_v = log1p(pyruvate)))
+
+variable = "test_v"
+sum_pfs_lung_mv <- summary(cox_pfs_lung_mv)
+cat(paste(
+  "-----------------------------------------------\n\np value log(ACoA), PFS:",
+  round(sum_pfs_lung_mv$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_pfs_lung_mv$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_pfs_lung_mv$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_pfs_lung_mv$conf.int[variable, "upper .95"],digits = 2),
+  "]"
+))
+```
