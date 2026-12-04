@@ -1,0 +1,232 @@
+--- 
+title: |
+  <img src="./images/liquid_scale.jpg" width="250px" style="margin-left:5%; margin-right:5%"/>
+  Rrebuttal Follow Up Questions
+format:
+  html:
+    css: styles.css
+---
+
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+#| label: library_data_imports
+
+library(tidyverse)
+library(ggplot2)
+library(phyloseq)
+#library(microViz)
+library(survival)
+library(survminer)
+library(viridis)
+library(gtsummary)
+library(splines)
+library(broom)
+source("utility_funcs.R")
+
+```
+
+Absolute numbers of events per group in RCC and the Mixed Solid Tumor Cohorts:
+```{r}
+#| warning: false
+#| include: false
+#| label: number_of_events
+
+mixed_solid_tumor <- readRDS("../data/mixed_solid_tumor.RDS")
+mixed_solid_tumor_median <- median(mixed_solid_tumor$pyruvate)
+external_rcc <- readRDS("../data/external_rcc.rds") %>%
+  mutate(med_p = if_else(pyruvate > mixed_solid_tumor_median, "Above Median", "Below Median"))
+
+cat("-------------------------------------\nNumber of events in Mixed Solid Tumor Cohort")
+cat(paste("Total OS:", sum(mixed_solid_tumor$event_os), "Total PFS:", sum(mixed_solid_tumor$pfs_event, na.rm = T), "Num NA in PFS: ", sum(is.na(mixed_solid_tumor$pfs_event))))
+mixed_solid_tumor %>%
+  group_by(med_p) %>%
+  summarise(
+    n_patients = n(),
+    
+    n_pfs_events = sum(pfs_event, na.rm = TRUE),
+    n_pfs_na = sum(is.na(tt_pfs_months)),
+    
+    n_os_events  = sum(event_os,  na.rm = TRUE),
+    n_os_na = sum(is.na(event_os))
+  )
+
+
+
+cat("-------------------------------------\nNumber of events in External RCC Cohort")
+cat(paste("Total OS:", sum(external_rcc$deceased_1_alive_0, na.rm = T), "Num NA in PFS: ", sum(is.na(external_rcc$deceased_1_alive_0)), "Total PFS:", sum(external_rcc$progressed_per_protocol, na.rm = T), "Num NA in PFS: ", sum(is.na(external_rcc$progressed_per_protocol))))
+external_rcc   %>%
+  group_by(med_p) %>%
+  summarise(
+    n_patients = n(),
+
+    n_pfs_events = sum(progressed_per_protocol == 1, na.rm = TRUE),
+    n_pfs_n = sum(is.na(progressed_per_protocol)),
+    
+    n_os_events = sum(deceased_1_alive_0 == 1, na.rm = TRUE),
+    n_os_na = sum(is.na(deceased_1_alive_0))
+  )
+
+```
+
+Does Butyrate correlate with clinical outcomes
+```{r}
+#| warning: false
+#| include: false
+#| label: butyrate_clinical_outcomes
+
+butyrate <- readRDS("../data/cleaned_data/metabolomics_data.rds") %>%
+  janitor::clean_names() %>%
+  left_join(mixed_solid_tumor, by = c("wms_sgpid" = "WMS_SGPID")) %>%
+  mutate(log_butyrate = log10(butyric_acid))
+
+cox_os <- coxph(
+  Surv(tt_os_months, event_os) ~ log_butyrate,
+  data = butyrate
+)
+summary(cox_os)
+
+
+cox_pfs <- coxph(
+  Surv(tt_pfs_months, pfs_event) ~ log_butyrate,
+  data = butyrate
+)
+
+summary(cox_pfs)
+
+```
+Odds Ratio in RCC cohort
+```{r}
+#| warning: false
+#| include: false
+#| label: odds_ratio_rcc_cohort
+
+mod_adj <- glm(response01 ~ log1p(pyruvate) + cbm588,
+               data = external_rcc,
+               family = binomial(link = "logit"))
+
+mod_unadj <- glm(response01 ~ log1p(pyruvate),
+                 data = external_rcc,
+                 family = binomial(link = "logit"))
+
+make_or_table <- function(model, label) {
+  tidy(model, conf.int = TRUE, exponentiate = FALSE) %>%
+    filter(term == "log1p(pyruvate)") %>%
+    transmute(
+      model      = label,
+      log_OR     = round(estimate, 3),
+      SE         = round(std.error, 3),
+      OR         = round(exp(estimate), 3),
+      OR_CI_low  = round(exp(conf.low), 3),
+      OR_CI_high = round(exp(conf.high), 3),
+      p_value    = signif(p.value, 3)
+    )
+}
+
+external_rcc %>%
+  group_by(response01) %>%
+  summarize(median_value = median(pyruvate, na.rm = TRUE))
+
+or_results <- bind_rows(
+  make_or_table(mod_unadj, "Unadjusted"),
+  make_or_table(mod_adj,   "Adjusted for CBM588")
+)
+
+print(or_results)
+
+```
+Does log ACoA abundance differ across the bacterial supplement? 
+```{r}
+#| warning: false
+#| include: false
+#| label: odds_ratio_rcc_cohort
+
+external_rcc %>%
+  group_by(cbm588) %>%
+  summarize(median_value = median(pyruvate))
+
+wilcox.test(pyruvate ~ cbm588, data = external_rcc)
+
+ggplot(external_rcc, aes(x = cbm588, y = pyruvate)) +
+  geom_boxplot(width = 0.4, outlier.shape = NA, linewidth = 0.6, color = "black") +
+  geom_jitter(aes(fill = cbm588), shape = 21, width = 0.15, size = 2, stroke = 0.3, color = "black", alpha = 0.7) +
+  scale_fill_manual(values = c("#999999", "#E69F00")) +
+  scale_x_discrete(labels = c("CBM", "No-CBM")) +
+  theme_classic(base_size = 12) +
+  theme(
+    legend.position = "none",
+    axis.line = element_line(color = "black", linewidth = 0.5),
+    axis.ticks = element_line(color = "black", linewidth = 0.5)
+  ) +
+  xlab("") +
+  ylab("Acetyl-CoA pathway\ngene abundance (RPKM)")
+
+#ggsave("svg/updated_fig_2_d.svg", w = 1.5, h = 2.5) 
+
+```
+
+Does the main result hold when excluding the three GU overlap patients from mixed solid tumor cohort:
+```{r}
+#| warning: false
+#| include: false
+#| label: exclude_3_mixed_solid_tumor
+
+#the three patients in the GU cohort:
+overlap_list <- c("Patient 165", "Patient 170", "Patient 173")
+
+filtered_mixed_solid_tumor <- mixed_solid_tumor %>%
+  filter(!blinded_subject_id %in% overlap_list)
+
+cox_os_mst_total_buty_mv <-coxph(Surv(tt_os_d, event_os)~ log(total) + 
+                                age10 + 
+                                strata(cohort) + 
+                                imputed_ecog + #imputed to modal value
+                                bmi + 
+                                imputed_smoking_status, #imputed to modal value
+                          filtered_mixed_solid_tumor)
+
+summary(cox_os_mst_total_buty_mv)
+
+variable = "log(total)"
+sum_os_mst_total_buty_mv <- summary(cox_os_mst_total_buty_mv)
+cat(paste(
+  "-----------------------------------------------\n\np value log(total butyrate producing genes), OS:",
+  round(sum_os_mst_total_buty_mv$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_os_mst_total_buty_mv$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_os_mst_total_buty_mv$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_os_mst_total_buty_mv$conf.int[variable, "upper .95"],digits = 3),
+  "]"
+))
+
+cox_pfs_mst_total_buty_mv <-coxph(Surv(tt_pfs_d, pfs_event)~ log(total) + 
+                                age10 + 
+                                strata(cohort) + 
+                                imputed_ecog + #imputed to modal value
+                                bmi + 
+                                imputed_smoking_status, #imputed to modal value
+                          filtered_mixed_solid_tumor)
+summary(cox_pfs_mst_total_buty_mv)
+
+variable = "log(total)"
+sum_pfs_mst_total_buty_mv <- summary(cox_pfs_mst_total_buty_mv)
+cat(paste(
+  "-----------------------------------------------\n\np value log(total butyrate producing genes), PFS:",
+  round(sum_pfs_mst_total_buty_mv$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_pfs_mst_total_buty_mv$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_pfs_mst_total_buty_mv$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_pfs_mst_total_buty_mv$conf.int[variable, "upper .95"],digits = 3),
+  "]"
+))
+
+
+
+```
