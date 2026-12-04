@@ -1,0 +1,64 @@
+---
+
+
+---
+
+```{r}
+
+library(tidyverse)
+library(speedyseq)
+
+dir.create("figures", showWarnings = FALSE)
+theme_set(theme_classic())
+anglelabs <- theme(axis.text.x = element_text(angle=45, hjust=1))
+
+load("../data/micom_results.Rdata", verbose = TRUE)
+
+# scp iris:/data1/collab004/isabl/data_lake/analyses/38/55/113855/merged/ micom-0.0.3-merged
+
+ggplot(prod %>% filter(metabolite %in% scfas$metabolite) %>% 
+         filter(!metabolite %in% c("isobut_e", "m03134_e")) %>% 
+         filter(medium != "agora_high_fiber") %>% 
+         mutate(medium = case_when(
+           medium == "agora_western" ~ "Western",
+           medium == "agora_western_fiber_pulse" ~ "Western + Extra Fiber",
+           TRUE ~ "FIX_ME!"
+         )) %>%
+         left_join(prod_raw %>% select(name, metabolite)) %>% distinct() %>% 
+         mutate(name = gsub("(.*?),.*", "\\1", name)), 
+          aes(x=medium,  y=flux)) + 
+  geom_line(alpha=.6, aes(group=sample), color="gray") + 
+  geom_point(alpha=.6, color="gray")  + 
+  geom_boxplot(aes(x=medium, y=flux), fill=NA, outlier.colour = NA) + 
+  scale_y_log10() + facet_wrap(~name, scales="free") +
+  anglelabs + 
+  labs(x="Simulated Diet", y="Predicted Flux (mmol/gDW/hr)") + 
+  theme(text = element_text(size=16))
+
+ggsave(filename = "figures/rtr-scfa-flux.pdf", width = 5, height=7)
+ggsave(filename = "figures/rtr-scfa-flux.png", width = 5, height=7)
+
+
+
+get_paired_stats <-  function(df, met, media = c("agora_western", "agora_western_fiber_pulse")){
+  testdat <- df[df$metabolite ==met, ] 
+  testdat <- testdat[testdat$medium %in% media, ]  %>% 
+    select(sample, medium, flux) %>%
+  pivot_wider (names_from = medium, values_from = flux, values_fill = 0) %>%
+      data.frame()  
+  return(list(
+    "df"=testdat,
+    "test"=BSDA::SIGN.test(testdat[, media[1]], testdat[, media[2]],  md = 0, conf.level = 0.95) 
+  )
+  )
+}
+
+(signtest_res_but <- get_paired_stats(prod, met="but_e", media = c("agora_western", "agora_western_fiber_pulse") ))
+(signtest_res_ac <- get_paired_stats(prod, met="ac_e", media = c("agora_western", "agora_western_fiber_pulse") ))
+(signtest_res_isoval <- get_paired_stats(prod, met="isoval_e", media = c("agora_western", "agora_western_fiber_pulse") ))
+(signtest_res_ppa <- get_paired_stats(prod, met="ppa_e", media = c("agora_western", "agora_western_fiber_pulse") ))
+
+
+
+
+```
