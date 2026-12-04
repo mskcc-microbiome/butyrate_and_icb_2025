@@ -44,7 +44,7 @@ prod <- prod_raw %>%
   pivot_wider(values_from = "flux", names_from = "metabolite", values_fill = 0) %>%
   pivot_longer(cols=-c( sample, medium), names_to = "metabolite", values_to = "flux")
 
-scfas <- read.csv("data/scfas.csv") %>% janitor::clean_names() %>%
+scfas <- read.csv("../data/scfas.csv") %>% janitor::clean_names() %>%
   dplyr::rename(metabolite_raw = agora_code)  %>%  left_join(met_key, by="metabolite_raw")
 
 
