@@ -56,20 +56,33 @@ First for overall survival (OS):
 
 fit<- survfit(Surv(tt_os_months, event_os) ~ med_p, data = mixed_solid_tumor)
 names(fit$strata) <- gsub("med_p=", "", names(fit$strata))
-p <- ggsurvplot(fit,  size = 1,  # change line size
+p <- ggsurvplot(fit,  size = .25,  # change line size
+           censor.shape = "|",     
            linetype = "solid", # use solid line
            break.time.by = 12, # break time axis by 12 months
            palette = c("aquamarine4", "coral4"), # custom color palette
            conf.int = TRUE, # Add confidence interval
            pval = TRUE, # Add p-value,
            legend.title="",
+           #legend = "none",
+           #risk.table = FALSE, risk.table.y.text.col = FALSE,
            risk.table = TRUE, risk.table.y.text.col = TRUE,
            ylab = "Survival %",
            xlab = "Time (Months)",
-           xlim = c(0,48)
+           xlim = c(0,48),
+           font.main = 8, 
+           font.x = 7,   
+           font.y = 7, 
+           font.tickslab = 6, 
+           font.legend = 6
            ) 
 print(p)
-
+#save_p <- ggsave_survival_workaround(p)
+#ggsave("figures/3A_OS_2026_11_23.pdf", save_p,
+#  width = 2.3,
+#  height = 3.1,
+#  units = "in",
+#  device = "pdf")
 ```
 
 Then looking at Progression Free Survival (PFS) instead of OS:
@@ -83,19 +96,34 @@ Then looking at Progression Free Survival (PFS) instead of OS:
 
 fit<- survfit(Surv(tt_pfs_months, pfs_event) ~ med_p, data = mixed_solid_tumor)
 names(fit$strata) <- gsub("med_p=", "", names(fit$strata))
-p <- ggsurvplot(fit,  size = 1,  # change line size
+p <- ggsurvplot(fit,  size = .25, 
+           censor.shape = "|",  
            linetype = "solid", # use solid line
            break.time.by = 12, # break time axis by 12 months
            palette = c("aquamarine4", "coral4"), # custom color palette
            conf.int = TRUE, # Add confidence interval
            pval = TRUE, # Add p-value,
-           legend.title="",
+           #legend.title="",
+           legend = "none",
+           #risk.table = FALSE, risk.table.y.text.col = FALSE,
            risk.table = TRUE, risk.table.y.text.col = TRUE,
            ylab = "Survival %",
            xlab = "Time (Months)",
-           xlim = c(0,48)
+           xlim = c(0,48),
+           font.main = 8, 
+           font.x = 7,   
+           font.y = 7, 
+           font.tickslab = 6, 
+           font.legend = 6
            ) 
 print(p)
+#save_p <- ggsave_survival_workaround(p)
+#ggsave("figures/3A_PFS_2026_11_23.pdf", 
+#       save_p,
+#  width = 2.3,
+#  height = 3.1,
+#  units = "in",
+#  device = "pdf")
 ```
 
 ### Panel B
