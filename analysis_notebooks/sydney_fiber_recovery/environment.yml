@@ -1,0 +1,13 @@
+# Python environment for sydney_fiber_recovery.py and pdf_extract.py.
+# Separate from the Python 2.7 ShortBRED environment in ../shortbred_analysis/envs/.
+# The 16S step (sydney_16s_dada2.R) runs in R with dada2 and phyloseq.
+name: sydney_fiber_recovery
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy          # linear_sum_assignment, milp
+  - pip
+  - pip:
+      - pymupdf    # vector coordinates from the article PDF
