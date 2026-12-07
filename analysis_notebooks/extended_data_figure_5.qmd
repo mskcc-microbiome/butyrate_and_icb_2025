@@ -1,0 +1,152 @@
+--- 
+title: |
+  Extended Figure 5 - C statistics figure
+format:
+  html:
+    css: styles.css
+---
+
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+#| label: library_data_imports
+
+library(tidyverse)
+library(ggplot2)
+library(phyloseq)
+library(survival)
+library(survminer)
+source("utility_funcs.R")
+
+
+```
+
+
+```{r}
+#| warning: false
+#| include: false
+#| label: prepare_data_panel_c
+
+# Model 1: Clinical only (ECOG + TMB+ NLR)
+model_clinical_pfs <- coxph(Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + nlr +
+                        strata(cohort), 
+                        data = mixed_solid_tumor)
+
+# Model 2: Clinical + ACoA
+model_clinical_pfs_acoa <- coxph(Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + nlr +
+                              log_acoa + strata(cohort), 
+                              data = mixed_solid_tumor)
+
+# Model 3: Clinical + median_ACoA
+model_clinical_pfs_acoa_median <- coxph(Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + nlr +
+                              med_p + strata(cohort), 
+                              data = mixed_solid_tumor)
+
+# Compare models with likelihood ratio test
+lrt <- anova(model_clinical_pfs, model_clinical_pfs_acoa)
+print(lrt)
+
+# C-statistics for both models
+c_stat_pfs_1 <- concordance(model_clinical_pfs)$concordance
+c_stat_pfs_2 <- concordance(model_clinical_pfs_acoa)$concordance
+c_stat_pfs_3 <- concordance(model_clinical_pfs_acoa_median)$concordance
+
+
+cat("C-statistic Model 1 (ECOG + TMB + NLR):", round(c_stat_pfs_1, 3), "\n")
+cat("C-statistic Model 2 (ACoA + ECOG + TMB + NLR):", round(c_stat_pfs_2, 3), "\n")
+cat("C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median):", round(c_stat_pfs_3, 3), "\n")
+
+
+# Summarize both models
+summary(model_clinical_pfs)
+summary(model_clinical_pfs_acoa)
+summary(model_clinical_pfs_acoa_median)
+
+
+# Model 1: Clinical only (ECOG + TMB+ NLR)
+model_clinical_os <- coxph(Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + nlr +
+                        strata(cohort), 
+                        data = mixed_solid_tumor)
+
+# Model 2: Clinical + ACoA
+model_clinical_os_acoa <- coxph(Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + nlr +
+                              log_acoa + strata(cohort), 
+                              data = mixed_solid_tumor)
+
+# Model 3: Clinical + ACoA(median)
+model_clinical_os_acoa_median <- coxph(Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + nlr +
+                              med_p + strata(cohort), 
+                              data = mixed_solid_tumor)
+
+# Compare models with likelihood ratio test
+lrt <- anova(model_clinical_os, model_clinical_os_acoa)
+print(lrt)
+
+# C-statistics for both models
+c_stat_os_1 <- concordance(model_clinical_os)$concordance
+c_stat_os_2 <- concordance(model_clinical_os_acoa)$concordance
+c_stat_os_3 <- concordance(model_clinical_os_acoa_median)$concordance
+
+
+cat("C-statistic Model 1 (ECOG + TMB + NLR):", round(c_stat_os_1, 3), "\n")
+cat("C-statistic Model 2 (ECOG + TMB + + NLR + ACoA):", round(c_stat_os_2, 3), "\n")
+cat("C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median):", round(c_stat_os_3, 3), "\n")
+
+
+# Summarize both models
+summary(model_clinical_os)
+summary(model_clinical_os_acoa)
+summary(model_clinical_os_acoa_median)
+
+c_stat_table <- data.frame(
+  model = c("model_clinical_os", 
+            "model_clinical_os_acoa", 
+            "model_clinical_pfs",
+            "model_clinical_pfs_acoa"),
+  outcome = c("OS", "OS", "PFS", "PFS"),
+  c_statistic = c(c_stat_os_1, c_stat_os_2,
+                  c_stat_pfs_1, c_stat_pfs_2)
+)
+
+c_stat_table$outcome <- factor(
+  c_stat_table$outcome,
+  labels = c("PFS", "OS"))
+
+c_stat_table$model <- factor(c_stat_table$model, levels = c(
+  "model_clinical_os_acoa",
+  "model_clinical_os",
+  "model_clinical_pfs_acoa",
+  "model_clinical_pfs"
+))
+
+c_stat_plot <- ggplot(c_stat_table, aes(x = model, y = c_statistic, fill = outcome)) +
+  geom_col(width = 0.85) +                      # wider bars = smaller gaps
+  geom_text(aes(label = round(c_statistic, 3)),
+            hjust = -0.2,
+            size = 3.5) +
+  scale_fill_manual(values = c("PFS" = "#F8766D", "OS" = "#00BFC4")) +
+  scale_x_discrete(labels = c(
+    "model_clinical_os_acoa"  = "ACoA + ECOG + TMB + NLR",
+    "model_clinical_os"       = "ECOG + TMB + NLR",
+    "model_clinical_pfs_acoa" = "ACoA + ECOG + TMB + NLR",
+    "model_clinical_pfs"      = "ECOG + TMB + NLR"
+  )) +
+  coord_flip(ylim = c(0.50, 0.73)) +
+labs(
+    title = "C-Statistics of ACoA-adjusted survival models",
+    x = NULL,
+    y = "C-Statistic",
+    fill = "Outcome",
+    caption = paste0(
+      "ECOG, Eastern Cooperative Oncology Group performance status;\n",
+      "TMB, tumor mutational burden; NLR, neutrophil-to-lymphocyte ratio"    
+      )
+  ) +
+  theme_classic() 
+
+c_stat_plot
+
+```

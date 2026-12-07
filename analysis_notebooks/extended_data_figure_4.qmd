@@ -1,0 +1,127 @@
+--- 
+title: |
+  Extended Figure 4 - Time Bin Sensitivity Analysis
+format:
+  html:
+    css: styles.css
+---
+
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+#| label: library_data_imports
+
+library(tidyverse)
+library(ggplot2)
+library(phyloseq)
+library(survival)
+library(survminer)
+source("utility_funcs.R")
+
+
+```
+
+
+```{r}
+#| warning: false
+#| include: false
+#| label: prepare_data_panel_c
+
+# Load in our prepared deidentified ps and survival outcome data:
+
+ps <- readRDS("../public_data/sequencing_data/plotting_phyloseq_deidentified.rds")
+mixed_solid_tumor <- readRDS("../data/mixed_solid_tumor.RDS")
+
+
+# Add in beta and alpha diversity metrics:
+
+alpha_div <- estimate_richness(ps, measures = c("Simpson"))
+alpha_div$Inverse_Simpson <- 1 / alpha_div$Simpson
+metadata <- as.data.frame(sample_data(ps))
+diversity_df <- cbind(alpha_div, mixed_solid_tumor) %>%
+  mutate(log_acoa = log1p(pyruvate))
+```
+
+```{r}
+
+## PFS models
+pfs_unadj <- coxph(Surv(tt_pfs_d, pfs_event) ~  log_acoa +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+pfs_adj   <- coxph(Surv(tt_pfs_d, pfs_event) ~ log_acoa + Inverse_Simpson +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+pfs_inv   <- coxph(Surv(tt_pfs_d, pfs_event) ~ Inverse_Simpson +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+
+## OS models
+os_unadj  <- coxph(Surv(tt_os_d, event_os) ~ log_acoa +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+os_adj    <- coxph(Surv(tt_os_d, event_os) ~ log_acoa + Inverse_Simpson +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+os_inv    <- coxph(Surv(tt_os_d, event_os) ~ Inverse_Simpson +age10+cohort+ecog+ bmi + imputed_smoking_status, data = diversity_df)
+
+
+extract_hr <- function(model, coef_name) {
+  s   <- summary(model)$conf.int
+  row <- s[coef_name, , drop = FALSE]
+  data.frame(
+    hr    = row[, "exp(coef)"],
+    lower = row[, "lower .95"],
+    upper = row[, "upper .95"]
+  )
+}
+
+
+
+make_df <- function(unadj, adj, inv, var_main = "log_acoa", var_inv = "Inverse_Simpson") {
+  bind_rows(
+    extract_hr(unadj, var_main) %>% mutate(label = "ACoA - unadjusted"),
+    extract_hr(adj, var_main) %>% mutate(label = "ACoA - InvSimpson adjusted"),
+    extract_hr(inv, var_inv)  %>% mutate(label = "InvSimpson only")
+  ) %>%
+    mutate(label = factor(label,
+                          levels = rev(c("ACoA - unadjusted",
+                                         "ACoA - InvSimpson adjusted",
+                                         "InvSimpson only"))))
+}
+
+pfs_df <- make_df(pfs_unadj, pfs_adj, pfs_inv)
+os_df  <- make_df(os_unadj, os_adj, os_inv)
+
+
+x_breaks <- c(0.30, 0.50, 0.70, 1.00)
+
+forest_panel <- function(df, title_label, show_x_title = FALSE) {
+  ggplot(df, aes(x = hr, y = label)) +
+    geom_vline(xintercept = 1,
+               linetype   = "dashed",
+               colour     = "grey50",
+               linewidth  = 0.5) +
+    geom_errorbarh(aes(xmin = lower, xmax = upper),
+                   height    = 0,
+                   linewidth = 0.7) +
+    geom_point(size = 3, colour = "black") +
+    scale_x_continuous(
+      breaks = x_breaks,
+      labels = sprintf("%.2f", x_breaks),
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = title_label,
+      x     = if (show_x_title) "HR" else NULL,
+      y     = NULL
+    ) +
+    theme_classic(base_size = 11) +
+    theme(
+      plot.title        = element_text(face = "bold", hjust = 0.5),
+      axis.line.y       = element_blank(),
+      axis.ticks.y      = element_blank(),
+      axis.text.y       = element_text(hjust = 1, colour = "black"),
+      axis.text.x       = element_text(colour = "black"),
+      axis.title.x      = element_text(face = "bold"),
+      plot.margin       = margin(t = 10, r = 20, b = 5, l = 5)
+    )
+}
+
+
+forest_panel(pfs_df, title_label = "PFS", show_x_title = FALSE)
+forest_panel(os_df, title_label = "OS", show_x_title = TRUE)
+
+```

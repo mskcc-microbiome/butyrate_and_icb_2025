@@ -1,6 +1,6 @@
 --- 
 title: |
-  Ext Data Fig 3 - Maaslin
+  Ext Data Fig 6 - Maaslin
 format:
   html:
     css: styles.css

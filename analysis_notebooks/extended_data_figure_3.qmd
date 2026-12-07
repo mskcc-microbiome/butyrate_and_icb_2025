@@ -1,6 +1,6 @@
 --- 
 title: |
-  Extended Figure 2 \nButyrate Gene Abundance and Hazard Ration, and Univatiate Analysis of Butyrate Pathway.
+  Extended Figure 3 \nButyrate Gene Abundance and Hazard Ration, and Univatiate Analysis of Butyrate Pathway.
 format:
   html:
     css: styles.css
