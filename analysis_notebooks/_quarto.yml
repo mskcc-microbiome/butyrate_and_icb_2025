@@ -41,6 +41,16 @@ website:
             href: extended_data_figure_5.qmd
           - text: "Extended Figure 6"
             href: extended_data_figure_6.qmd
+          - text: "Extended Figure 7"
+            href: extended_data_figure_7.qmd
+          - text: "Extended Figure 8"
+            href: extended_data_figure_8.qmd
+          - text: "Extended Figure 9"
+            href: extended_data_figure_9.qmd
+          - text: "Extended Figure 10"
+            href: extended_data_figure_10.qmd
+          - text: "External Sidney Data 11 and 12"
+            href: external_melanoma_acoa_response_fiber.qmd
       - section: "Main Tables"
         contents: 
           - text: "Table 1"

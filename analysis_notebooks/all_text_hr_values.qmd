@@ -22,7 +22,7 @@ library(survival)
 library(survminer)
 library(viridis)
 library(gtsummary)
-library(yingtools2)
+#library(yingtools2)
 source("utility_funcs.R")
 
 

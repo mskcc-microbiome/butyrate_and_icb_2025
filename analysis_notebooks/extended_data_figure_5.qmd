@@ -21,6 +21,8 @@ library(survival)
 library(survminer)
 source("utility_funcs.R")
 
+mixed_solid_tumor <- readRDS("../data/mixed_solid_tumor.RDS")
+
 
 ```
 
