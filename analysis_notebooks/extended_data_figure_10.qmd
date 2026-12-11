@@ -1,0 +1,158 @@
+--- 
+title: |
+  Extended Figure 2 - Time Bin Sensitivity Analysis
+format:
+  html:
+    css: styles.css
+---
+
+
+
+```{r}
+#| echo: false
+#| warning: false
+#| include: false
+#| label: library_data_imports
+
+library(tidyverse)
+library(ggplot2)
+library(survival)
+library(survminer)
+source("utility_funcs.R")
+
+
+```
+
+
+```{r}
+#| warning: false
+#| include: false
+#| label: prepare_data_panel_c
+
+external_melanoma_cohort <- readRDS("../data/external_melanoma_metadata.RDS")
+
+# BMI is not carried into external_melanoma_metadata.RDS, so it is joined from the same SRA
+# run table that external_melanoma_data_prep.R reads.
+sra_bmi <- read_csv("../data/data_from_josh/ici_butyrate/SraRunTable (1).txt") %>%
+  filter(`Assay Type` == "WGS") %>%
+  select(Run, BMI) %>%
+  distinct() %>%
+  mutate(BMI = as.numeric(BMI))
+
+external_melanoma_cohort <- external_melanoma_cohort %>%
+  left_join(sra_bmi, by = c("Sample" = "Run"))
+```
+
+SRR16554661 is excluded in external_melanoma_data_prep.R for low read count (14,381 reads), so it has no ACoA value and does not enter either model. Both models run on the same 114 patients with 61 PFS events.
+
+The manuscript model gives a HR for PFS of 0.71 (95% CI, 0.52-0.97; p = 0.03).
+```{r}
+#| warning: false
+#| echo: true
+#| include: true
+#| label: manuscript_model_pfs
+
+model1_wargo_pfs <- coxph(Surv(pfs_d, pfsevent)~test_v + age10 + adv_substage, external_melanoma_cohort %>% mutate(test_v = log1p(pyruvate)))
+
+# Same patients and events as the manuscript Figure 3E model
+stopifnot(model1_wargo_pfs$n == 114, model1_wargo_pfs$nevent == 61)
+
+variable = "test_v"
+sum_model1_wargo_pfs <- summary(model1_wargo_pfs)
+cat(paste(
+  "-----------------------------------------------\n\np value log(ACoA), PFS, manuscript model:",
+  round(sum_model1_wargo_pfs$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_model1_wargo_pfs$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_model1_wargo_pfs$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_model1_wargo_pfs$conf.int[variable, "upper .95"],digits = 2),
+  "]"
+))
+```
+Adding BMI leaves the HR unchanged at 0.71 (95% CI, 0.52-0.97; p = 0.03).
+```{r}
+#| warning: false
+#| echo: true
+#| include: true
+#| label: manuscript_model_plus_bmi_pfs
+
+model2_wargo_pfs <- coxph(Surv(pfs_d, pfsevent)~test_v + age10 + adv_substage + BMI, external_melanoma_cohort %>% mutate(test_v = log1p(pyruvate)))
+
+stopifnot(model2_wargo_pfs$n == model1_wargo_pfs$n)
+
+variable = "test_v"
+sum_model2_wargo_pfs <- summary(model2_wargo_pfs)
+cat(paste(
+  "-----------------------------------------------\n\np value log(ACoA), PFS, manuscript model + BMI:",
+  round(sum_model2_wargo_pfs$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_model2_wargo_pfs$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_model2_wargo_pfs$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_model2_wargo_pfs$conf.int[variable, "upper .95"],digits = 2),
+  "]"
+))
+```
+BMI itself is not associated with PFS in this cohort (HR 1.00; 95% CI, 0.96-1.04; p = 0.97), which is why adding it does not move the ACoA estimate.
+```{r}
+#| warning: false
+#| echo: true
+#| include: true
+#| label: bmi_term_pfs
+
+variable = "BMI"
+cat(paste(
+  "-----------------------------------------------\n\np value BMI, PFS, manuscript model + BMI:",
+  round(sum_model2_wargo_pfs$coefficients[variable, "Pr(>|z|)"],digits = 3),
+  "\n\n-----------------------------------------------\n\n",
+  "HR:",
+  round(sum_model2_wargo_pfs$coefficients[variable, "exp(coef)"],digits = 2),
+  "[95% CI:",
+  round(sum_model2_wargo_pfs$conf.int[variable, "lower .95"],digits = 2),
+  round(sum_model2_wargo_pfs$conf.int[variable, "upper .95"],digits = 2),
+  "]"
+))
+```
+
+```{r}
+#| warning: false
+#| label: bmi_forest_plot
+
+models_external_melanoma_bmi <- list(model1_wargo_pfs, model2_wargo_pfs)
+results_df <- data.frame()
+
+for (i in seq_along(models_external_melanoma_bmi)) {
+  model <- models_external_melanoma_bmi[[i]]
+  summary_model <- summary(model)
+
+  hr <- round(summary_model$coefficients["test_v", "exp(coef)"], digits=2)
+  lower_ci <- round(summary_model$conf.int["test_v", "lower .95"], digits=2)
+  upper_ci <- round(summary_model$conf.int["test_v", "upper .95"], digits=2)
+  pvalue <- round(summary_model$coefficients["test_v", "Pr(>|z|)"], digits=3)
+
+  results_df <- rbind(results_df, data.frame(
+    Model = paste0("model", i),
+    HR = hr,
+    Lower_CI = lower_ci,
+    Upper_CI = upper_ci,
+    pvalue = pvalue
+  ))
+}
+
+results_df$modelname = c("Manuscript model (age, substage)", "Manuscript model + BMI")
+results_df$modelname = factor(results_df$modelname, levels = rev(results_df$modelname))
+
+ggplot(results_df) +
+  geom_point(aes(y=modelname, x=HR)) +
+  geom_errorbarh(aes(y=modelname, xmin=Lower_CI, xmax=Upper_CI), height=0.5)+
+  geom_vline(xintercept=1, lty=2, col="gray70") +
+  scale_x_continuous(trans="log") +
+  theme_classic() +
+  labs(title = "HR (95% CI) multivariable Cox PFS\nExternal Melanoma Cohort",
+       subtitle ="", y="", x="HR")
+
+#ggsave("svg/extended_figure_XX_external_melanoma_bmi.svg",  w = 3.8, h = 1.5)
+```

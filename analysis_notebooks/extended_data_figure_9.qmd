@@ -1,9 +1,13 @@
 ---
-
-
+title: |
+  Extended Figure 9 - MICOM SCFA Flux
+format:
+  html:
+    css: styles.css
 ---
 
 ```{r}
+#| eval: false
 
 library(tidyverse)
 library(speedyseq)

@@ -1,5 +1,6 @@
 library(tidyverse)
 library(phyloseq)
+library(microViz)
 prefix = "data/data_from_josh/gu_project/"
 
 get_mode <- function(x) {
@@ -17,6 +18,7 @@ sdiv <- estimate_richness(serse_phylo, measures="Shannon") %>%
 named <- readRDS("data/data_from_josh/ici_butyrate/genedata2-May3.RDS")
 cleaned_clinical_data <- readRDS("data/updated_clinical_data.rds")
 updated_ecogs <- read.csv("data/data_from_josh/ecogs.csv")
+nlr_baseline <- readRDS("data/cleaned_data/nlr_baseline.rds")
 
 
 #create survival variables and smaller dataset
@@ -92,6 +94,15 @@ bacterial_abundances <- ps %>%
     faecalibacterium_prausnitzii = replace_na(faecalibacterium_prausnitzii, 0)
   ) 
 
+sample_data(ps)$InvSimpson <- (estimate_richness(ps, measures="InvSimpson"))$InvSimpson
+
+earliest_invsimpson <- sample_data(ps) %>%
+  as_tibble() %>%
+  group_by(blinded_subject_id) %>%
+  filter(TMPT == min(TMPT)) %>%
+  ungroup() %>%
+  select(blinded_subject_id, InvSimpson, TMPT)
+
 tpt1_a <- tpt1 %>%
   left_join(genename, by=c("WMS_SGPID")) %>%
   left_join(bacterial_abundances, by=c("WMS_SGPID" = "Sample")) %>%
@@ -99,6 +110,8 @@ tpt1_a <- tpt1 %>%
   select(-ecog) %>% # we have an updated list of ecogs with 14 fewer unknown values.  Use that instead:
   left_join(updated_ecogs %>% mutate(id_int = as.character(id_int))) %>%
   left_join(cleaned_clinical_data %>% select(c(blinded_subject_id, bmi, smoking_status, imputed_smoking_status))) %>%
+  left_join(nlr_baseline%>% mutate(id_int = as.character(id_int))) %>%
+  left_join(earliest_invsimpson %>% select(blinded_subject_id, InvSimpson), by = "blinded_subject_id") %>%
   mutate(
     bmi = as.numeric(bmi),
     log_acoa = log10(pyruvate),
