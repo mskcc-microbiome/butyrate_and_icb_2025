@@ -19,6 +19,40 @@ ul.task-list li input[type="checkbox"] {
 width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
 }
+
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+}
+pre.numberSource { margin-left: 3em; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -4943,6 +4977,318 @@ vertical-align: -.125em;
 </header>
 
 
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 1: Clinical only (ECOG + TMB+ NLR)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>model_clinical_pfs <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_pfs_d, pfs_event) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">strata</span>(cohort), </span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 2: Clinical + ACoA</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>model_clinical_pfs_acoa <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_pfs_d, pfs_event) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                              log_acoa <span class="sc">+</span> <span class="fu">strata</span>(cohort), </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                              <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 3: Clinical + median_ACoA</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>model_clinical_pfs_acoa_median <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_pfs_d, pfs_event) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                              med_p <span class="sc">+</span> <span class="fu">strata</span>(cohort), </span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>                              <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare models with likelihood ratio test</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>lrt <span class="ot">&lt;-</span> <span class="fu">anova</span>(model_clinical_pfs, model_clinical_pfs_acoa)</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lrt)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+ Cox model: response is  Surv(tt_pfs_d, pfs_event)
+ Model 1: ~ imputed_ecog + impact_tmb_score + nlr + strata(cohort)
+ Model 2: ~ imputed_ecog + impact_tmb_score + nlr + log_acoa + strata(cohort)
+   loglik  Chisq Df Pr(&gt;|Chi|)  
+1 -211.91                       
+2 -210.16 3.5004  1    0.06135 .
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># C-statistics for both models</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>c_stat_pfs_1 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_pfs)<span class="sc">$</span>concordance</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>c_stat_pfs_2 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_pfs_acoa)<span class="sc">$</span>concordance</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>c_stat_pfs_3 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_pfs_acoa_median)<span class="sc">$</span>concordance</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 1 (ECOG + TMB + NLR):&quot;</span>, <span class="fu">round</span>(c_stat_pfs_1, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 1 (ECOG + TMB + NLR): 0.549 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 2 (ACoA + ECOG + TMB + NLR):&quot;</span>, <span class="fu">round</span>(c_stat_pfs_2, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 2 (ACoA + ECOG + TMB + NLR): 0.589 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median):&quot;</span>, <span class="fu">round</span>(c_stat_pfs_3, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median): 0.563 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Summarize both models</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_pfs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + 
+    nlr + strata(cohort), data = mixed_solid_tumor)
+
+  n= 114, number of events= 75 
+   (33 observations deleted due to missingness)
+
+                      coef exp(coef)  se(coef)      z Pr(&gt;|z|)
+imputed_ecog      0.259355  1.296094  0.220567  1.176    0.240
+impact_tmb_score -0.014400  0.985703  0.008882 -1.621    0.105
+nlr               0.007104  1.007129  0.018532  0.383    0.701
+
+                 exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog        1.2961     0.7715    0.8412     1.997
+impact_tmb_score    0.9857     1.0145    0.9687     1.003
+nlr                 1.0071     0.9929    0.9712     1.044
+
+Concordance= 0.549  (se = 0.04 )
+Likelihood ratio test= 6.05  on 3 df,   p=0.1
+Wald test            = 4.13  on 3 df,   p=0.2
+Score (logrank) test = 4.45  on 3 df,   p=0.2</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_pfs_acoa)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + 
+    nlr + log_acoa + strata(cohort), data = mixed_solid_tumor)
+
+  n= 114, number of events= 75 
+   (33 observations deleted due to missingness)
+
+                      coef exp(coef)  se(coef)      z Pr(&gt;|z|)  
+imputed_ecog      0.224618  1.251845  0.224667  1.000   0.3174  
+impact_tmb_score -0.011926  0.988145  0.008445 -1.412   0.1579  
+nlr               0.001797  1.001798  0.017851  0.101   0.9198  
+log_acoa         -1.000355  0.367749  0.535177 -1.869   0.0616 .
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+                 exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog        1.2518     0.7988    0.8060     1.944
+impact_tmb_score    0.9881     1.0120    0.9719     1.005
+nlr                 1.0018     0.9982    0.9674     1.037
+log_acoa            0.3677     2.7192    0.1288     1.050
+
+Concordance= 0.589  (se = 0.039 )
+Likelihood ratio test= 9.55  on 4 df,   p=0.05
+Wald test            = 8.02  on 4 df,   p=0.09
+Score (logrank) test = 8.66  on 4 df,   p=0.07</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_pfs_acoa_median)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_pfs_d, pfs_event) ~ imputed_ecog + impact_tmb_score + 
+    nlr + med_p + strata(cohort), data = mixed_solid_tumor)
+
+  n= 114, number of events= 75 
+   (33 observations deleted due to missingness)
+
+                       coef exp(coef)  se(coef)      z Pr(&gt;|z|)
+imputed_ecog       0.239918  1.271145  0.222958  1.076    0.282
+impact_tmb_score  -0.013726  0.986368  0.008708 -1.576    0.115
+nlr                0.006447  1.006468  0.018367  0.351    0.726
+med_pBelow Median  0.253968  1.289130  0.243924  1.041    0.298
+
+                  exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog         1.2711     0.7867    0.8211     1.968
+impact_tmb_score     0.9864     1.0138    0.9697     1.003
+nlr                  1.0065     0.9936    0.9709     1.043
+med_pBelow Median    1.2891     0.7757    0.7992     2.079
+
+Concordance= 0.563  (se = 0.038 )
+Likelihood ratio test= 7.15  on 4 df,   p=0.1
+Wald test            = 5.27  on 4 df,   p=0.3
+Score (logrank) test = 5.73  on 4 df,   p=0.2</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 1: Clinical only (ECOG + TMB+ NLR)</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>model_clinical_os <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_os_d, event_os) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">strata</span>(cohort), </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 2: Clinical + ACoA</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>model_clinical_os_acoa <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_os_d, event_os) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                              log_acoa <span class="sc">+</span> <span class="fu">strata</span>(cohort), </span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>                              <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Model 3: Clinical + ACoA(median)</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>model_clinical_os_acoa_median <span class="ot">&lt;-</span> <span class="fu">coxph</span>(<span class="fu">Surv</span>(tt_os_d, event_os) <span class="sc">~</span> imputed_ecog <span class="sc">+</span> impact_tmb_score <span class="sc">+</span> nlr <span class="sc">+</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>                              med_p <span class="sc">+</span> <span class="fu">strata</span>(cohort), </span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>                              <span class="at">data =</span> mixed_solid_tumor)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Compare models with likelihood ratio test</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>lrt <span class="ot">&lt;-</span> <span class="fu">anova</span>(model_clinical_os, model_clinical_os_acoa)</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lrt)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Analysis of Deviance Table
+ Cox model: response is  Surv(tt_os_d, event_os)
+ Model 1: ~ imputed_ecog + impact_tmb_score + nlr + strata(cohort)
+ Model 2: ~ imputed_ecog + impact_tmb_score + nlr + log_acoa + strata(cohort)
+   loglik  Chisq Df Pr(&gt;|Chi|)   
+1 -170.01                        
+2 -165.85 8.3299  1     0.0039 **
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># C-statistics for both models</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>c_stat_os_1 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_os)<span class="sc">$</span>concordance</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>c_stat_os_2 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_os_acoa)<span class="sc">$</span>concordance</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>c_stat_os_3 <span class="ot">&lt;-</span> <span class="fu">concordance</span>(model_clinical_os_acoa_median)<span class="sc">$</span>concordance</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 1 (ECOG + TMB + NLR):&quot;</span>, <span class="fu">round</span>(c_stat_os_1, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 1 (ECOG + TMB + NLR): 0.627 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 2 (ECOG + TMB + + NLR + ACoA):&quot;</span>, <span class="fu">round</span>(c_stat_os_2, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 2 (ECOG + TMB + + NLR + ACoA): 0.673 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median):&quot;</span>, <span class="fu">round</span>(c_stat_os_3, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>C-statistic Model 3 (ECOG + TMB + + NLR + ACoA_median): 0.632 </code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Summarize both models</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_os)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + 
+    nlr + strata(cohort), data = mixed_solid_tumor)
+
+  n= 117, number of events= 61 
+   (30 observations deleted due to missingness)
+
+                     coef exp(coef) se(coef)      z Pr(&gt;|z|)   
+imputed_ecog      0.66294   1.94050  0.24675  2.687  0.00722 **
+impact_tmb_score -0.02144   0.97879  0.01280 -1.674  0.09408 . 
+nlr               0.02468   1.02499  0.02025  1.219  0.22298   
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+                 exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog        1.9405     0.5153    1.1964     3.147
+impact_tmb_score    0.9788     1.0217    0.9545     1.004
+nlr                 1.0250     0.9756    0.9851     1.066
+
+Concordance= 0.627  (se = 0.045 )
+Likelihood ratio test= 12.34  on 3 df,   p=0.006
+Wald test            = 11.02  on 3 df,   p=0.01
+Score (logrank) test = 11.19  on 3 df,   p=0.01</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_os_acoa)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + 
+    nlr + log_acoa + strata(cohort), data = mixed_solid_tumor)
+
+  n= 117, number of events= 61 
+   (30 observations deleted due to missingness)
+
+                     coef exp(coef) se(coef)      z Pr(&gt;|z|)   
+imputed_ecog      0.61349   1.84686  0.25150  2.439  0.01472 * 
+impact_tmb_score -0.01650   0.98364  0.01319 -1.251  0.21097   
+nlr               0.01545   1.01557  0.01902  0.813  0.41643   
+log_acoa         -1.77317   0.16979  0.61745 -2.872  0.00408 **
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+                 exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog        1.8469     0.5415   1.12812    3.0235
+impact_tmb_score    0.9836     1.0166   0.95854    1.0094
+nlr                 1.0156     0.9847   0.97842    1.0541
+log_acoa            0.1698     5.8895   0.05062    0.5695
+
+Concordance= 0.673  (se = 0.042 )
+Likelihood ratio test= 20.67  on 4 df,   p=4e-04
+Wald test            = 19.77  on 4 df,   p=6e-04
+Score (logrank) test = 21.02  on 4 df,   p=3e-04</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(model_clinical_os_acoa_median)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Call:
+coxph(formula = Surv(tt_os_d, event_os) ~ imputed_ecog + impact_tmb_score + 
+    nlr + med_p + strata(cohort), data = mixed_solid_tumor)
+
+  n= 117, number of events= 61 
+   (30 observations deleted due to missingness)
+
+                      coef exp(coef) se(coef)      z Pr(&gt;|z|)  
+imputed_ecog       0.62679   1.87159  0.24956  2.512    0.012 *
+impact_tmb_score  -0.01961   0.98058  0.01302 -1.506    0.132  
+nlr                0.02308   1.02335  0.01989  1.160    0.246  
+med_pBelow Median  0.47329   1.60527  0.28909  1.637    0.102  
+---
+Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+
+                  exp(coef) exp(-coef) lower .95 upper .95
+imputed_ecog         1.8716     0.5343    1.1476     3.052
+impact_tmb_score     0.9806     1.0198    0.9559     1.006
+nlr                  1.0233     0.9772    0.9842     1.064
+med_pBelow Median    1.6053     0.6229    0.9109     2.829
+
+Concordance= 0.632  (se = 0.041 )
+Likelihood ratio test= 15.07  on 4 df,   p=0.005
+Wald test            = 13.52  on 4 df,   p=0.009
+Score (logrank) test = 14.04  on 4 df,   p=0.007</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>c_stat_table <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="fu">c</span>(<span class="st">&quot;model_clinical_os&quot;</span>, </span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;model_clinical_os_acoa&quot;</span>, </span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;model_clinical_pfs&quot;</span>,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;model_clinical_pfs_acoa&quot;</span>),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="fu">c</span>(<span class="st">&quot;OS&quot;</span>, <span class="st">&quot;OS&quot;</span>, <span class="st">&quot;PFS&quot;</span>, <span class="st">&quot;PFS&quot;</span>),</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">c_statistic =</span> <span class="fu">c</span>(c_stat_os_1, c_stat_os_2,</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>                  c_stat_pfs_1, c_stat_pfs_2)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>c_stat_table<span class="sc">$</span>outcome <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>  c_stat_table<span class="sc">$</span>outcome,</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">&quot;PFS&quot;</span>, <span class="st">&quot;OS&quot;</span>))</span>
+<span id="cb29-14"><a href="#cb29-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-15"><a href="#cb29-15" aria-hidden="true" tabindex="-1"></a>c_stat_table<span class="sc">$</span>model <span class="ot">&lt;-</span> <span class="fu">factor</span>(c_stat_table<span class="sc">$</span>model, <span class="at">levels =</span> <span class="fu">c</span>(</span>
+<span id="cb29-16"><a href="#cb29-16" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;model_clinical_os_acoa&quot;</span>,</span>
+<span id="cb29-17"><a href="#cb29-17" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;model_clinical_os&quot;</span>,</span>
+<span id="cb29-18"><a href="#cb29-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;model_clinical_pfs_acoa&quot;</span>,</span>
+<span id="cb29-19"><a href="#cb29-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">&quot;model_clinical_pfs&quot;</span></span>
+<span id="cb29-20"><a href="#cb29-20" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb29-21"><a href="#cb29-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-22"><a href="#cb29-22" aria-hidden="true" tabindex="-1"></a>c_stat_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(c_stat_table, <span class="fu">aes</span>(<span class="at">x =</span> model, <span class="at">y =</span> c_statistic, <span class="at">fill =</span> outcome)) <span class="sc">+</span></span>
+<span id="cb29-23"><a href="#cb29-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.85</span>) <span class="sc">+</span>                      <span class="co"># wider bars = smaller gaps</span></span>
+<span id="cb29-24"><a href="#cb29-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">round</span>(c_statistic, <span class="dv">3</span>)),</span>
+<span id="cb29-25"><a href="#cb29-25" aria-hidden="true" tabindex="-1"></a>            <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.2</span>,</span>
+<span id="cb29-26"><a href="#cb29-26" aria-hidden="true" tabindex="-1"></a>            <span class="at">size =</span> <span class="fl">3.5</span>) <span class="sc">+</span></span>
+<span id="cb29-27"><a href="#cb29-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;PFS&quot;</span> <span class="ot">=</span> <span class="st">&quot;#F8766D&quot;</span>, <span class="st">&quot;OS&quot;</span> <span class="ot">=</span> <span class="st">&quot;#00BFC4&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb29-28"><a href="#cb29-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_discrete</span>(<span class="at">labels =</span> <span class="fu">c</span>(</span>
+<span id="cb29-29"><a href="#cb29-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;model_clinical_os_acoa&quot;</span>  <span class="ot">=</span> <span class="st">&quot;ACoA + ECOG + TMB + NLR&quot;</span>,</span>
+<span id="cb29-30"><a href="#cb29-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;model_clinical_os&quot;</span>       <span class="ot">=</span> <span class="st">&quot;ECOG + TMB + NLR&quot;</span>,</span>
+<span id="cb29-31"><a href="#cb29-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;model_clinical_pfs_acoa&quot;</span> <span class="ot">=</span> <span class="st">&quot;ACoA + ECOG + TMB + NLR&quot;</span>,</span>
+<span id="cb29-32"><a href="#cb29-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;model_clinical_pfs&quot;</span>      <span class="ot">=</span> <span class="st">&quot;ECOG + TMB + NLR&quot;</span></span>
+<span id="cb29-33"><a href="#cb29-33" aria-hidden="true" tabindex="-1"></a>  )) <span class="sc">+</span></span>
+<span id="cb29-34"><a href="#cb29-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="fl">0.50</span>, <span class="fl">0.73</span>)) <span class="sc">+</span></span>
+<span id="cb29-35"><a href="#cb29-35" aria-hidden="true" tabindex="-1"></a><span class="fu">labs</span>(</span>
+<span id="cb29-36"><a href="#cb29-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;C-Statistics of ACoA-adjusted survival models&quot;</span>,</span>
+<span id="cb29-37"><a href="#cb29-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
+<span id="cb29-38"><a href="#cb29-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;C-Statistic&quot;</span>,</span>
+<span id="cb29-39"><a href="#cb29-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">&quot;Outcome&quot;</span>,</span>
+<span id="cb29-40"><a href="#cb29-40" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="fu">paste0</span>(</span>
+<span id="cb29-41"><a href="#cb29-41" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;ECOG, Eastern Cooperative Oncology Group performance status;</span><span class="sc">\n</span><span class="st">&quot;</span>,</span>
+<span id="cb29-42"><a href="#cb29-42" aria-hidden="true" tabindex="-1"></a>      <span class="st">&quot;TMB, tumor mutational burden; NLR, neutrophil-to-lymphocyte ratio&quot;</span>    </span>
+<span id="cb29-43"><a href="#cb29-43" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb29-44"><a href="#cb29-44" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb29-45"><a href="#cb29-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_classic</span>() </span>
+<span id="cb29-46"><a href="#cb29-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-47"><a href="#cb29-47" aria-hidden="true" tabindex="-1"></a>c_stat_plot</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABUAAAAPACAMAAADDuCPrAAAA9lBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZpAAZrYAv8Q6AAA6AGY6OgA6Ojo6OmY6OpA6ZmY6ZpA6ZrY6kJA6kLY6kNtmAABmADpmOgBmOjpmZgBmZjpmZmZmZpBmkJBmkLZmkNtmtrZmtttmtv+QOgCQOjqQZgCQZjqQZmaQkGaQkLaQtraQttuQtv+Q27aQ29uQ2/+2ZgC2Zjq2kDq2kGa2kJC2tma2tpC2tra2ttu225C229u22/+2/7a2///bkDrbkGbbtmbbtpDbtrbb25Db27bb29vb2//b/7bb/9vb///4dm3/tmb/25D/27b/29v//7b//9v////uK7u0AAAACXBIWXMAAB2HAAAdhwGP5fFlAAAgAElEQVR4nO2da2PbyLmYQV2qw9ju2ol05LOncWqpVbJ19yxtp5esY0Y6cd2o1IX8/3+muGNuwBDUCw2BeZ4PtggCg8HMOw+BmQGQbAAAYCeS0BkAABgrCBQAYEcQKADAjiBQAIAdQaAAADuCQAEAdgSBAgDsCAIFANgRBAoAsCMIFABgRxAoAMCOIFAAgB1BoAAAO4JAAQB2BIECAOwIApVkffN2niTJ4etf21f5c7HKDx9ueyX9eJbMfnnyKtty/TLL43+3li8S1y62OGxPCluQbnia/Z8e5cHXXRLYJnFBtq8NwXprPxDJnUADApVj/TGpOfriXWX2h3rxzdv22C6/62oAW6zSjyKXdmLpHuwGusVhe1LYil0F2lW2VuKCINAoQKBi3M0ThdmFY5X1pbpKcnxbLW2N7fq79gawxSo9WRXZsz21UnJdscVhe1LYjt0E2lW2jsQFQaBRgEClyEVy9OF7+ue3q0wTDpWk4Z28yq/dH27O61Oxrth+3iv3kmUqwg+uLxbJ7IVxYNscdncKW7Kb47YsnAEEuj0IdMQgUCGya9PZ++rT/ZnrBC6TTR3e67o3cO8EmubsxLU8zf/xtf7dNofdnUKPTCFQLwj0mUGgQhiDI5orK5ba1Wt2PV9dlO6dQJ2tMM3/qbG3bQ67O4WnZqobBDrATqABgcpgmWPp6Opb6ussy1OxsQi06E/UvtzqsDtTeGqmPCDQAXYCDQhUhqV57Xr39j/9b8dK9sVrNQhThvfNVT4j6N1347umAdxfvVDmDDlX2aw/v8i7W+u96BsZfMtmIc1ef9EStK/FV7kcV+o3XYetpdqagoF2+PmR3LxNU3lzaw8iKa5oCra1cIovjRxZiauYRebYX/r/xfrjPJm9+lGt2nzNojaW1nL7KG23LbIFeW6LKsyymbxq6s4qWteB6EfbFj/wNBCoCNnluL9jLxuCfm8u1Br5/bk2nO2wozJpKJ8z5BTo3yoJVuP8xkZW3gve3G66BFo0zmz1C2XTlsM2Um1LQcc4fGXJ7JdtBNpROOqXVY7sxJX8W0XWItBFnsLPytyAoh7qf43l9lG6Bbos1zltsnLaVrSOAzGPti1+4GkgUBGysRT/NWAe+Ucf3NOAsvDOZ0kmzWeHHRfNGnnTdAl02axSGNTcyMy6unarQKvklav09sM2U21LoXWj4kiaOVIH/7KFQDsKR5tCdrJpSbzBLjK3QF+Wh7hofhSK8+zyYK3l9lE6Bfqnep33C21tR9E6DsQ62rb4gaeBQEXIQniLuTll7M9++G/f9aVlA8qGZN7fZlfg80YX2lB9tqM32cYPn5KWVfJ1jj6UJxunG+dGDVmLyq7zvjXzqtwdaZX20tSq9t5+2I5UnSmYG+mHn2sgy3k+6csr0K7CyX9Vsi8fqlJxJV7jSMot0CT53e3m4Xtmx+pcvHBmuWdruX2ULoGWxXeTrnKYr77+lCi/ElrRug7EOtr2+IGngEBFWG15g+L6qv75f113UKoGrHxUnq1YdlT61KwxKOUkozzBK43l2KimGQbK5lVZalKyXl1417MHOg7blaozBRX78LNk3tfbegXqKRwl8er01Ey8xpFUi0Cb6+qyKMoMlnt2LTeO0i3Q02oV5de1KhO9aB0HYh9te/zAU0CgImwr0PSX/3N9vXVUKrRuQCvt4rhNoEctl9bVH0rjad+oZqFfkF+Uy2y/pc20FGEzCNR62K5UnSmo2IevTEi9m28l0NbCUXVRnAq6Eq9xJOUWaH389RSL8kulv0Jbbh+lU6Bl+SidJOWGdtE6DsQ+2i1CAXYAgYrQdlHqZH3zxxeFQtvvRKo0YdoxvxWypQegWcXoYXRsVOdFHdBZ2OdaDU0z1ZToPGxnqs4UWigO30zGJ9CuwlH6IrP1Tt2Jb5RVzKTcAq2LOrtH4FY5dqVDRVtuHaVboHZJFb8/dtG6DsQ62o74gaeAQEVo6wxs+vKNM6583km5jdmA1v/nf/5xnrgFWif46idzaMbR62bmotloY26cUanXJVB16EIbvXAdtjNVVwqu8mkOX0tm6RdoR+EYTyFIV3cm3lVkboGeKFtowlT2rC23jtIt0FOrJAuB2kXrOBD7aDviB54CAhWhbTi6VaCbYu6Jfpm+ye4nf6FtYXVwKm2j7ALo6Ca1s1H3GzQZ306gK71JNh2LrsN2pupKwSwf/fDVOUDliZRnGlNr4ZhKyb1jJ95VZB6BVmkooq87ZtTl1lEKCNQ8EPtoO+IHngICFcExIXL56t0XXRCm2aoLYGWO87kS9W6BZhOh61Wco/DOwQFzo4ptBWo2yUZYrsN2pepMQReoefi9BdpeOL0FaiflE2jRo2k/G8tYblfyswq0PRRgFxCoDNYtOY6RZnPopIppbaQ45eUPv//f/7elD7TgoXgqs715q0DNjcw8VAfR1geq93bWR9ty2K5UW1LQ86Ifft9L+I7CsXsguy/hHUn5BFrcP1R3oDTpW8uNSt5doMuWvgh3f2tL/MBTQKAyWOO4jgFqs8fQEuiynCG4aR9EalhXE/m6BpFMma7N2X/bDiLpc9/ro205bFeqLSno+9APf+tBJOvxUXbhWMfUPYjkSMqxP71402M6bYZvmgrTl9uV3EugWw8iGcfTHj/wFBCoENnUPcWO2XmGqydSHUdYmpfpStiv3JfwrsbSMY2pWL1TFcutpjEZ59PNkbQctp1qawoN9uG7bnpSBXrSJHbiVqL646T+rJx231HVIiV9f6ZA08XH/7e+nm6MpS+3j7KXQB1F6zgQ+2jb4weeAgIV4tF6MKZ9fZQNoxzXNyBnd5lok70Vx9y1jcIrLaNa3TpJbWYK2h6yeha2m0hvnk+v1GEkx2HbqbamUOM4fD0ZQ6BNL8AysbRtFY5yylt2JrgSr3EkZe/PPMFf5ndg2upTlzuOsp9A3RPpjQOxj7Y9fuApIFAp8kHm4gE7nU+kT17/eltNYyoaZB3J1U1++f13xZfmQ0OL2zSzJpDdyedcpbmV85PSnIyN9Dx5b+U0r5GbE+yWw7ZSbU9B3Yl5+FoyhkCzPR/9WzUoUt3K2VY4eVJHv5Z3UNr3RBpH7EjK3p8p0Pye9Mp3uvqa5fZR9hOoo8IcB2IdbXv8wFNAoGJcay8Hcs9qWmirNJd4hXmM1wv9on5XtaSlusrpxrWK/TARe6OGR/uxH5ZAH62J7829Mu7DNlPtSqGi/fCzjz+aAlWGmn8/V+5NdxeONjJtJlAn3tCalLE/7UdgkWhX07UW1eX2UfYUqF1hjgOxjrY9fuApIFA51PkpRy3jm6pu6uc5rqporqN79p+rzqrqu7ol1Y+qqy+drVWavVSt1t6o4bHOdvV0NEug9pj5qml+7sM2Uu1MQdmNefiVCGYX1ih8vYvZxV0ptI7CUZ9DUD3HzU5cwU7K3p8pUPWYVC1qx2odZU+BOirMcSDm0XbEDzwBBCrJ/Z9eel+QfnOVPwHt5TvldrrrbGL17zbVQ3Cz987VbbP8rmlJD5/zBF41j8WzVrEfqGxvpGYpm9Ry2Dyf1xSoY7qnNgjkPmw1VV8KVUL24W++5Q8T/mJPY0qTyF5fnz0yuBZoe+HkSeXPMVZKxUpcxU7K2p8pUHVKpqpFbaqmdZR9BWpXmPNA9KPtih/YHQQK40KXEUBQECiMC+VEDCA0CBTGBQKFPQKBwqhY/9fO934CPCsIFMZDOQWI2TewLyBQGA/FnCQeqQ57AwKF8ZDNb5294QIe9gYECgCwIwgUAGBHECgAwI4gUACAHUGgAAA7gkABAHYEgQIA7AgCBQDYEQQKALAjCBQAYEcQKADAjiBQAIAdQaAAADuCQAVIKEWAKKHpC4BAAeKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACBQgTmj6AiBQgDih6QuAQAHihKYvAAIFiBOavgAIFCBOaPoCIFCAOKHpC4BAAeKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACBQgTmj6AiBQgDih6QuAQAHihKYvAAIFiBOavgAIFCBOaPoCIFCAOKHpC4BAAeKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACBQgTmj6AiTJP02C0OUIMDYQqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqAAIFCBOEKgACBQgThCoAAgUIE4QqADTFej92yRJXn0xli6TkpNm2d189kv55815ksze3A5V2gD7AwIVYLICXRWenF3oixe2QNeXSSnQdflt7VOA6fIsAr2bJzVlW/x2lS6bvW7ObawFm/urF+n6L991n8osE4XTzerwh5+qDdZ//vE3X5u9z6wzKZ3Hs3T76s+Dr9W/zbclh9bJ1VQFmpbc8ZfN/aUhw8czW47L2pipP9ON1h8xKERAGIGm5yu18jb6gtelndZX1ZLZ+660TYE2js7+Pviq7f2iK6VUkVWb7xRokarKVAW6SI5vi8o5URffzY/Nn5CsjIvCS/86KSvmZAMwcZ5JoHqLS2V0+D5d8vCxNOjjeTJ79z1d8HletNn8kjBbsvn21uO9IsHKaavkcF413MXhvBBokWS6N9N8RiL1NalToNWHm7mphokKNC2Qi7JQtYJbWWpMa+tfS4Euq18h13kqwMQIItDyzGaTNbe8aTYL7s+L1rlIjqoL7mWib72sr7RrVIEenZd/P5799kwVaNbMNRUbCaUt/kW5QqdA0wQNEU9UoLU3a5NW5Wb+oqVnm6tSnHVVmqUNMEFCCFQRUNrKTnUjFaO5ypiudSrjEejxp+q8afazLtC0cWtbWgI9+EuZkW6BasszJirQpeJCtaQWBz9nHdavflUrtBFofQFg1xPAxAghULVlPWRfaCbLv9U60B701HwC/Xt5Db84+GvPM9CDr+V+uwW6MrsCJipQ9WRSqY6mN7jpwL7YWAI1e04BJkgAgVrXdvqCVIG3nZd/PoH+4zL/8Hh28qgJdP2xuy8gW7vccZdA19dKH2ilktDqk8EoVfVkUpvxmcze3TYd2MWv3aruA22u+xEoTJ3nHoVPFWaNLugLsuvBzgEIn0Bviz669N9KoNXOj750JZSvXfQmeEbhGw/HKNBVNaq3KFxZdLesmlH4SqsIFCbPfghUvSQuBFouWWrXispsJ/0qWhdoPkq8vqySafbeTIhyJVSsnbuiex7o+0jmgbYIVC2S07qDdKXMA31zm53uI1CYPkEu4bc/A91JoOWp5MnGuIRPr70vOhKqrJnuuvUSfv3JNT88UoEWvZzlUFMt0KpoT90bAUyJMfSBLjsHzzN0gabt/SKfa6MLtPyyNaEykVrB7j7QpWNa6mQF6hxEUlc4qedL1ALdrD9nQ/RfjKF7gCkSYhReHWJfZdd7nlH43gJNr+GzK3hLoMb8I7dAswx0DSIt7On4ExVo2zQmpapO9DvBVM0qd8YCTJXA80CLi8PueaD9BZrP6Ky7MvsKNL2I/7lDoI7R5YkKtG0ifUXu1VaBalUIME0C34l0XVz4NfcdOe5Eur/sK9D15ezHrMnvdAlf3A7aMQ/UvoifqEBbbuWsa+9urhREdQlfX8ovu2+cBZgCQe+Fv78qx4eqO9+ze+GPvlZLXme3uny7Mh+n5hdo9WwgQ6DX804TN4ksiqGlFoGmWTMepjFRgbY8TKRSpF4O5jSmuzlX8DB9nv1pTHmbS88zjZtZ6mcv1U9j+lhv8rr7MXQbW6B3xTNJzGlMpvjaEkm3KARab3ih2tRyw1QF6n6cXfbb9r6oQ23sr57GlH17M+8ubIBJEEagaQN7630e6MPnl9msy/yZTB5MgZajHoZAX33obNKKIpedArXGkaYq0M11OX+2upIvjFn9/GnPGawF+lh+e8QFPEwfnkgvwGQFqr/So74Faf35hfFjp09jepH97nH+CRGAQAWYrkABoAsEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKgACBYgTBCoAAgWIEwQqAAIFiBMEKkBCKQJECU1fAAQKECc0fQEQKECc0PQFQKAAcULTFwCBAsQJTV8ABAoQJzR9ARAoQJzQ9AVAoABxQtMXAIECxAlNXwAEChAnNH0BEChAnND0BUCgAHFC0xcAgQLECU1fAAQKECc0fQEQKECc0PQFQKAAcULTFwCBAsQJTV8ABAoQJzR9ARAoQJzQ9AVAoABxQtMXAIECxAlNXwAEChAnNH0BEChAnND0BUCgAHFC0xcAgQLECU1fAAQKECc0fQEQKECc0PQFSJJ/AglCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIWwi/b+bZIkr74YS5dJyUnx+SZf69fq65vzJJm9uR2wxgEKEKgACFQIq2RXhSdnF/rihS7Qj+Wn0/zTuvx29svgFQ/R4xLo+rIMxYJvV/M0Gl+bZwHulZ3czZOai5ZE7b3cX71I13/5rvtMYpkonG5Whz/8VG2w/vOPv/na7H1mncjoPJ7VR/J4dvC1+rf5tuTQOrdBoEI4Auf4y+b+0pDh45n2ObVsWiXpWkVwpf5MN1p/xKAwPC6BZmFbOyIVpPb73rlyC5ZArUSbBa/LxNZX1ZLZ+660TYE2js7+Pviq7f2iK6VUkVWT6xRokaoKAhXCrJJFEVtpdJzo8aSGXPVt+n+2OK3ukzIytI0ABsAl0MXBv9Q/3qk3Dt+nYfnwscWg6spt6AHvSPTxPJm9+54u+FzpOG0N+ZLNt7ce7xUJVk5bJYfzqt0sDueFQIsk072Z5jMSqfvUnAKtPtzMzZaJQIWwa+SirFWt5lZaBdRrLfO1ltXPoHGeCjAADoE+nh1f1xG6qM8vl079aCvXLHXZmgK1Em0W3J8XqS2So+qCe2mc4i5tk6sCPTov/348++2ZKtBMypqKjYTSBveiXKFToGmCRkkgUCGMaq29WTuyqjj1U931UgRTHUtmdQPI4xDoKjmtbaG4oursvM+ureu+SnXlhm6BWomqRrqbZ+cNxb8F5pmER6DHn6rTltnPukDTtqVtaQn04C9lRroFah0wAhXCqNal4kK1qhYHP2c95uWwe3npXl3KL5Qff2/vPMDTcAh0kfpqUUpIjcGHPJhXc21cVF25oVugVqLa6vm3Wv/VQ2fiGZpA/15ewy8O/trzDPTga7nfboGuzHNxBCqEUa3qyaQSD013dFF/aUi+ud08/Nfi2r0WqNlzCiCPLdDcN6v6R/3C/DZ5/b0Z4lRXVugUqJWoviBLrfPqyyfQf1zmHx7PTh41gaaZ7uwLyNYud9wl0PW10gdateTQ5pkIRrWqJ5OKC9MYnL27Vbrl787zSig6fZbKdT8ChYGxBZprpbxstvvhq1PDMqLVlc00GpRx8FRh1ur6gux6vrP/3yfQ26KLLP23Emi186MvXQnlaxe9CZ5R+MbDCFQUo1pbBLpK6uujooL+Nlema6TVXXWJIlAYGkug68tyWCeLQktk9alhcdaprVyvYc328QpUvSQuBFouWeozqFyJ6ylk+coHabOsmQJtJkS5EirWzptq9zzQ98wDHQijXFsEqtbJaf5l8rvb7AKjiJNFPi00+4hAYWgsgd4VPYhFP9/6su1ksXKTsnKBW6D6Jfz2Z6A7CbQ8lTzZGJfw6bX3RUdClTXTXbdewq8/uaZnI1AhjHL1CbTo5Vwl9SlnXjdV3Z66NwIQxBJoMzH9wtFdWTul+ENbWUtEsg902Tl4rmWrODPORrWy63hdoBuzs9Z1Ca8o2N0HunRMS0WgQhjl2jKIpK5w0lzI1/OZ1p+zIfov29wjB/A0TIEqXX1ZyKqj4av0ykg/AzVWbugehTcT9Y3C9xZoeg2fdy6YAjXmH7kFmmWgaxBpYc+HRaBCGOXaNo1JiZWT9mF35dZcgIEwBVrf5FHNx2xskQWq3gdqrNyw9TzQIvq754H2F2g+o/Nks6NA0x+JnzsE6hjcRaBCGOXaNpG+ovBqm0DNoASQxxRoPaez/NFv7hG6znuYtFF4c+Ware9Euq7m7lUD5I47ke67E88wBLq+nP2YZW2nS/jidtCOeaD2RTwCFcKqVuetnHX43OWd2kv9En6V1P3nnXfuAghgCFRxRnH9VN22nt1/lOmmmAf6cJXUQy3KyjUegZqJ1ne+Z/fCH32tlrzO7jT5dmU+zcwv0MxxWSsyBHo97zRxk8iiGFpqEWh150sDAhXCrFf3w0QqRTZPD1EHkaqPd3Ou4GFwDIEqfY/Fz3t2SpioQ+HKnUj2yi2oT2PKW4SZqPLspfppTB/rTdqepNdgCrR8RJQ5jan7uVFNIukWhUCVMTLtXnijaSJQIRyB43icXfbj+r4Iour5deW8pfLiJfv2ZounhAE8FV2g6uh3/bN/81Z7Umd9L7xzZSeWQK1EXc8Dffj8Mpt1mT+TyYMp0LJLwRDoqw+dLUo7oe4SqDWOhECFsOrkOql/rjfNDPrq97ec11vPSSse1PpYfnvEBTwMDk+kFwCBCmEXrfZKj/oWpPXnF9qvbfFKjw/lp/zbQ8+DuAEkQKACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJIyAb1cvsjdV5G9MCw8CFQCBChG6ImHvaV6nlhy1vrX6+j8+2+sIEKgACFSI0BUJ+85Keb1a0vba1cUzvk8QgQqAQIUIXZGw56yyVwnmF+/ZG9CTllcBI9CRgUCFCF2RsN9k78k9rl4luF4k+uuua1ZSwH8AACAASURBVBDoyECgQoSuSNhvlommxtSgzpepI9CRgUCFCF2RsNesL/VTzvSE9OBr/l/ZGbrMPi+V/tH7q7nyvuviY/U67DS1k83NebrgzW35Zuz6Rdnaip0gUAEQqBChKxL2mru5cca5yHtB2wVa/pm8qb4umP0h+5QK9D8sigUHXz+W3/yirVht2AECFQCBChG6ImGvWZnj7sUCQ6DNJfwy7zFdfyw3Sz8e/brZfDsvBp9SgaaGvM2/P0xef9+sP5U9BMviXPTh4xYGRaACIFAhQlck7DVLc9i9OCVtE2i6PP8/NWV5pV94tfycCTTfLhuaKs5sF/kXzYnusmWUSgGBCoBAhQhdkbDX9BToqlp9lXuwsWG62Wnt0Xz9+tK9WLFcXnSTdoNABUCgQoSuSNhregq0EWHOov6YbnCS27EcrK+/yU2rWtM/no9ABUCgQoSuSNhrevaB6vZrfFn+2YhSF2h2Rd+gOdgBAhUAgQoRuiJhr9luFL5doPqJJQLdGxCoEKErEvaa7eaBCpyB+jo+FRCoAAhUiNAVCfuN+06kRqALQ6ClFwtVOvpAnQJVTLsFCFQABCpE6IqE/cZ9L3x9yliNq5uj8Oml/4U6BFV0nbYJtBmU38alCFQABCpE6IqEPedurj+NKT/zrDW3SpzzQEtBOuaBugWa7qTU5qrteU8NCFQABCpE6IqEfcf5PNDyjqNMqbkJs+mc6++5/1ruRMo+two0X/HDprkzqQsEKgACFSJ0RcLe43oifX5TZsrxp8KE2VNDczn67oVvEWhzL7y/MxSBCoBAhQhdkTAC7v9ovRNp/TlddPi+njp/nZ6LnmTucz6N6c33YqN2gaYrZvtoNmwHgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCdATBCoAAhUidEUC9ASBCoBAhQhdkQA9QaACIFAhQlckQE8QqAAIVIjQFQnQEwQqAAIVInRFAvQEgQqAQIUIXZEAPUGgAiBQIUJXJEBPEKgACFSI0BUJ0BMEKgACFSJ0RQL0BIEKgECFCF2RAD1BoAIgUCFCVyRATxCoAAhUiNAVCfvN/9uaZ8sSAhUAgQoRuiJhv0Gg0wSBChG6ImG/QaDTBIEKEboiYb9BoNMEgQoRuiJhv0Gg0wSBChG6ImG/QaDTBIEKEboiYb9BoNMEgQoRuiJhv0Gg0wSBChG6ImG/QaDTBIEKEboiYb9BoNMkoRQBhgeBThMECvAMINBpgkABngEEOk0QKMAzgECnCQIFeAaeItC7eVJw+O5W/ZgkB1/Tz+vPL9I/X33omyWavgAIFOAZEBFokhzfWgKtPx597Zclmr4ACBTgGXiaQDNvptzMk9Ps44GiyvVlcvwl++48OemXJZq+AAgU4BkQEehmlZ1z6gJdJeWXj2ezX3pliaYvAAIFeAZkBPp4Zgl0WZ94LrLT0x7Q9AVAoADPwGACXSUHPfs+K2j6AiBQgGdA6hI+/UsX6ONZMnv3fZcs0fQFQKAAz4CEQNfX5SBSNQifX7zfn2d/vvqpt0Rp+gIgUIBn4GkCbZnGVPR+rm9yhSavb/tliaYvAAIFeAZEBFpMltcv4Qu+ZZPpe3aG0vQFQKAAz4DEJXz90WnK+zNG4Z8fBArwDAwlUGX2Zz0jdEto+gIgUIBnYCiBri+Ti/JPBBoABArwDAx2Cb+suz4XPe/lpOkLgEABnoHBBJrNA32ffn1/lXAr5/ODQAGegcEEWs4DTZldmBt2Q9MXAIECPAPDCXSzvnmbPyu070x6mr4ACBTgGXiKQAeCpi8AAgV4BhDoNEGgAM8AAp0mCBTgGUCg0wSBAjwDCHSaJMn2NQv7SugoAi97WJkIVAAEOgVCRxF42cPKRKACINApEDqKwMseViYCFQCBToHQUQRe9rAyEagACHQKhI4i8LKHlYlABUCgUyB0FIGXPaxMBCoAAp0CoaMIvOxhZSJQARDoFAgdRTBGEKgACHQKhI4iGCMIVAAEOgVCRxGMEQQqAAKdAqGjCLz809Y8W5YQqAAIdAqEjiLwgkCnCQKdAqGjCLwg0GmCQKdA6CgCLwh0miDQKRA6isALAp0mCHQKhI4i8IJApwkCnQKhowi8INBpgkCnQOgoAi8IdJog0CkQOorACwKdJgh0CoSOIvCCQKcJAp0CoaMIvCDQaYJAp0DoKAIvCHSaINApEDqKwAsCnSYIdAqEjiLwgkCnCQKdAqGjCLw8VaDfruZJMnv9pfq8/vwiSZJXH56QJQQqAAKdAqGjCLw8TaDry6Tk9W2+4G5efj76unOWEKgACHQKhI4i8PIkgT6eJ7N33zebh8/z5DgzaCrU4+xk9OY8Odk5SwhUAAQ6BUJHEXh5kkAXhTZT7gtjrqoFj2ezX3bNEgIVAIFOgdBRBF6eItC7+cHX5u/MmMv6xHORnO6aJQQqAAKdAqGjCLw8RaBLVZK5MVfJwe59nxUIVAAEOgVCRxF4eYJA15fJRfMpv3p/PCs6RZ8EAhUAgU6B0FEEXp4gUL2fs7ievz/PhuBf/fQUiSJQARDoFAgdReDlSQJVr9fLDtH1zbk6rWkXEKgACHQKhI4i8CJ8BprzLZtMv3tnKAIVAIFOgdBRBF6eIFBHH2jN/Rmj8EFBoFMgdBSBlycI1B6FV85JdZ/2AoEKgECnQOgoAi9PEag1D1Q5J0WgYUGgUyB0FIGXpwg0Pes8Kp8iUt6JtKy7Phe738uJQAVAoFMgdBSBlycJND3jrO+Fz58eks0DfZ+eed5fJdzKGRQEOgVCRxF4eZJAN+sr42lMxTzQlNmFa/2tQKACINApEDqKwMvTBOp4HujN21Sfh0+5HQmBCoBAp0DoKAIvTxXoACBQARDoFAgdReAFgU4TBDoFQkcReEGg0wSBToHQUQReEOg0QaBTIHQUgRcEOk0Q6BQIHUXgBYFOEwQ6BUJHEXhBoNMEgU6B0FEEXhDoNEGgUyB0FIEXBDpNEOgUCB1F4AWBThMEOgVCRxF4QaDTBIFOgdBRBF4Q6DRBoFMgdBTBGEGgAiDQKRA6imCMIFABEOgUCB1FMEYQqAAIdAqEjiIYIwhUAAQ6BUJHEYwRBCoAAp0CoaMIxggCFQCBToHQUQRjBIEKgECnQOgogjGCQAVAoFMgdBTBGEGgAiDQKRA6imCMIFABEOgUCB1FMEYQqAAIdAqEjiIYIwhUAAQ6BUJHEYwRBCoAAp0CoaMIxggCFQCBToHQUQRjBIEKgECngFWt92+TJHn1xVp8NU+Sw/e3xaeHzy+atRZJw8mwMQf7wbMI9G7exNVFsehbFoWz1010WgvSQM1C8+W72860l0rMJqeb1eEPP1UbrP/842++Nnuf2W1B4/Es3b768+Br9W/zbcnhGzNHCHQKmPGwKsPmQl98XYbTcR4Fq3kdehsEGiFhBLq+TNS4Uxe8Lu20vqqWzN53pW0KtHF09vfBV23vF10ppYqc/VL92SHQIlUVBDoF7KA9/rK5v6yDog6qoy+b9afCkOlKR79usrX02FpYMQLT5JkEeqydtKUyyi+BHj6WBn08T2bvvmfXQ/Pylz01ar5k8+2tx3tFglW8rpLDefXbvzicFwItkkz31hnVmSJP1PQMgVYfbubm2QUCnQJGOCyKSEwDUa3t9GMRTcs8mJZlSNWLqyj0xyxMgiACXdTRVgZgs+D+vIjXRfY7X62jb72sr7RrVIEenZd/P5799kwVaBblWlgbCT2ezV6UK3QKNE3QEDECnQJmSJWxsNJ+dlfVCWl67nmh2HWlnqim23IBHwkhBKoIKI3AU91Id/MsEot/C1KxaRdRHoEef6oif/azLtDUytqWlkAP/lJmpFug2vIMBDoF9JCqvVmbtAyhY2efvBqw6Up6xMJ0CSFQ1WMP2ReayfJvl+pP+IOemk+gfy+v4RcHf+15Bnrwtdxvt0BXZlcAAp0CZpQ1UdOEifZBRT0DTU9O3SvB9AggUNNjxoJUgbfWKio+gf7jMv/weHbyqAl0/bG7LyBbu9xxl0DX10ofaDWsFLrxw9PRQ2qhCPREiYLkYn39IpvGZK7exAojSBHx3KPwaVSal+TGgux63lpFxSfQ22UuwfTfSqDVzo++dCWUr130JnhG4RsPI9DpoIfUotbmQhFoGkvvL80gKJbXK9EDGhP7IVD1F7sQaLlkqU12UmY76T/yukBXWQCvL6tkmr03E6JcCRVr582lex7oe+aBThG9TlsFmiRvbrOrGdWSaTg1obKkBzQiglzCb38GupNAy1PJk41xCX89rzsG2gWa77r1En79ydU6EOgU0Ou0XaCnZWQ2gbBWp4EaM5pg2oyhD3TZOXieoQs0DfmL7AreEGj5ZWtCZSK1gt19oEvHFD8EOgX0Om0VaBlCyn1rmT9P1VWYAxoPIUbh1SH2VXZB5BmF7y3Q9Bo+u4K3BGrMP3ILNMtA1yCSY4gAgU4BvU7dg0hNX2ezWPdnPbceoiDwPNDi5717Hmh/geYzOuuuzL4CTS/if+4QqGOMAIFOAb1O3dOYlPPO6sT08TxJlCF5ruDjIvCdSNdFT1Jz35HjTqT7y74CXV/Ofsyuo3a6hC9uB+2YB2pfxCPQKaDXqXsivXbemf91f6Y/bkRRLERA0Hvh76/Ki5/qzvfsXvij6ubi2etfN9lTmswH4vgFmjkuE7Mh0Ot5p4mbRBbF0FKLQO1zDAQ6BcyQct7KuVS8errRnkBTQBdoXDz705hy96TnmYk2vt48e6l+GtPHepPX3Y+h29gCLfv6zWlM3RdXTSLpFoVA6w0vVJtad5og0ClghIP7YSJ1J2jRFb42H9ak3xQPkyeMQDebm7fe54E+fH6ZzbrMn8nkwRRo2W9lCPTVh87OKUWRy06BWuNICHQK2EHrepxdenHz+nv+8366cXXnMIYUFzyRXgAEOgXMWr0u776oruRLVVZXRm82+u1p5VVJ29NGYJogUAEQ6BSwqlV7pUfziM9v+eIP2Z/qpVUtUO7jjAkEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKgACnQKhowjGCAIVAIFOgdBRBGMEgQqAQKdA6CiCMYJABUCgUyB0FMEYQaACINApEDqKYIwgUAEQ6BQIHUUwRhCoAAh0CoSOIhgjCFQABDoFQkcRjBEEKkBCKQJECU1fAAQKECc0fQEQKECc0PQFQKAAcULTFwCBAsQJTV8ABAoQJzR9ARAoQJzQ9AVAoABxQtMXAIECxAlNXwAEChAnNH0BEChAnND0BUCgAHFC0xcAgQLECU1fAAQKECc0fQEQKECc0PQFQKAAcULTFwCBAsQJTV8ABAoQJzR9ARAoQJzQ9AVAoABxQtMXAIECxAlNXwAEChAnNH0BEChAnND0BUCgAHFC0xcAgQLECU1fAAQKECc0fQEQKECc0PQFSJL/BzAAoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIw2LF2/zZJkldfrMVX8yQ5fH+b/b1IGk7yb69fJMnszfeBm0GUIFABECgMgxVqq8KLswt98fW8WH6cGdQU6Pqy3OiXZ2kNceESaFrgp8rHb9mP2+y19aPnXNnJ3byp0YuWRO293F+lv5vJy3e3nWkvlWhJc7I6/OGnaoP1n3/8zddm7zP7d1vj8aw+ksezg6/Vv823JYdvzBwhUBgGR0s6/rK5vzRkmGr16Mtm/ak64yxZJHkAL5LZ+7Q5nSdKOIMQLoFmtVQ7ovr5Slo8qa3cgiVQK9FmwesysfVVtSSr/XZMgTaOzv4++Krt/aIrpVSRVVh2CjSxAhGBwjCYMbooGlvaXFRTph+LNrjUQnNVBHwa/xdlBHtPdaAvLoEuDv6l/oFLSz3vWXn42GJQdeU27ua6Y61EH8+T2bvv6YLPlY7TmMiXbL699XivSLAKnFVyOK9ia3E4LwRaJJnurfMnOFPkiZqeIdDqw81c/51HoDAUdohelGGum7JsgpUrq5XzOK2tujDjFp6OQ6CPZ8fXdVEv6vPLpVM/2so1S122pkCtRJsF6YXGSbHKUXXBvTROcZe2yVWBHp2Xfz+e/fZMFWgmZU3FRkKPZ7MX5QqdAk0TNEoCgcIwGHFee7M2qdGeVBZmpycCHQCHQFfJaW0LxRVVZ+d9dm1d91WqKzd0C9RKVDXS3Tyr9uLfglRsWiB4BHr8qfqVnv2sCzSNIG1LS6AHfykz0i1Q64ARKAyDEef1uYQ28uAehkjPRk/NBd5LOeiLQ6CL1FeLsqxV5Tzkdbeaa8OA6soN3QK1EtVWz79dqj+WD52JZ2gC/Xt5Db84+GvPM9CDr+V+uwW6Ms/FESgMgxHnC0WgTQPJTkfX2Uylw/faunqU3mwxWAG9sQWa+2ZVd1ZfmN8mr79v1h/LywN1ZYVOgVqJ6guy1Oz9tieeoQn0H5f5h8ezk0dNoGmmO/sCsrXLHXcJdH2t9IFWw0qhGxpMEyPOF0rXWiPQtE2+v1SmMZXxqp6D5IO0v8Of8tgCzbVSXjabV8/NqeGi6qA+da9lCLQewE5r2FpdX5Bdz9sptidepKAI9HaZSzD9txJotfOjL10J5WsXvQmeUfgmTBEoDIkR560CTZI3t9kZQrN0qfWAPv7zy3kzwwXksAS6viyHdTK5WCKrTw2Ls05t5XoNa7aPV6DqxUYh0HLJUp9B5UpcTyHL1yoLoyxrpkCbCVGuhIq188jsngf6nnmg8DwYgdYu0NOyuVRNq57Z1MA1/BBYAr0rehCLfr71ZdvJYuUmZeUCt0D1S/jtz0B3Emh5KnmyMS7hr5te9HaB5rtuvYRff3Ldz4FAYRiMQGsVaNm+mqmerhGj1RYTAqEnlkCbiekXju7K2inFH9rKWiKSfaDLzsFzLVvFmXE2qpVdx+sC3Zidta5LeEXB7j7QpSMKESgMgxFo7kGku7pTvlnsmnRoTL8HCUyBKl19WWGro+Gr5M2tfgZqrNzQPQpvJuobhe8t0PQaPu9cMAVqzD9yCzTLQNcgkjm6uUGgMBRGoLmnMSm3GFUnpo4r+A0TQYfAFOiqKuNqPmZji6z49T5QY+WGreeBFnXaPQ+0v0DzGZ0nmx0Fmv5I/NwhUH14MweBwjAYgeaeSN+cWdZ/OW/b5Ax0AEyB1nM6y9+45iaH67z3TxuFN1eu2fpOpCJR5b4jx51I992JZxgCXV/OfsyyttMlfHE7aMc8UPsiHoHCMFhx7ryVc6l4tQhptQt0YfeQghiGQBVnFJcL1W3r2f1HWekX80AfrpJ6qEVZucYjUDPR+s737F74o6/Vkte/brKnNJkP7/ILNHNcJmZDoNfzThM3iSyKoaUWgdqXRwgUhsEMdPfDROpO0Lp7aaWMddZjR9a9nfB0DIEqfY/lj1h6SpioQ+HKnUj2yi2oT2PKA8BMVHn2Uv00po/1Jm1P0mswBVqOS5rTmLqncTSJpFsUAlXGyLR74Q2FI1AYBkdLcj3OLj1hKG5vqQJzqc+LmaWnKw9XbQ9UgyegC1Qd/a5/5W7eak/qrO+Fd67sxBKolajreaAPn19msy7fbfEgbVOgZZeCIdBXHzqnwWkn1F0CtcaRECgMgxWk10l9/rJRTi6rs403dYQq5wqP1ekK/pSHJ9ILgEBhGOxY017p0czs/JYv/lCtpY+35zfKtz4SHZ4CAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVAIHCMISObPCBQAVAoDAMoSMbfCBQARAoDEPoyAYfCFQABArDEDqywQcCFQCBwjCEjmzwgUAFQKAwDKEjG3wgUAEQKAxD6MgGHwhUAAQKwxA6ssEHAhUAgcIwhI5s8IFABUCgMAyhIxt8IFABECgMQ+jIBh8IVAAECsMQOrLBBwIVIKEUAaKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACBQgTmj6AiBQgDih6QuAQAHihKYvAAIFiBOavgAIFCBOaPoCIFCAOKHpC4BAAeKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACBQgTmj6AiBQgDih6QuAQAHihKYvAAIFiBOavgAIFCBOaPoCIFCAOKHpC4BAAeKEpi8AAgWIE5q+AAgUIE5o+gIgUIA4oekLgEAB4oSmLwACBYgTmr4ACQDsROi2+1RGfwD7QOggBBgrodvuUxn9AYyHEQQLWRRhBHkcQRbHAeX4bIwgZsmiCCPI4wiyOA4ox2djBDFLFkUYQR5HkMVxQDk+GyOIWbIowgjyOIIsjgPK8dkYQcySRRFGkMcRZHEcUI7PxghiliyKMII8jiCL44ByfDZGELNkUYQR5HEEWRwHlCMAwI4gUACAHUGgAAA7gkABAHYEgQIA7AgCBQDYEQQKALAjCBQAYEcQ6DCsr+ZJ8vqLsuTxrHgA4sFX9/fPjieLen7D4Cil9cd00eH71u+fHU8e97EY15f14zjzbO1DMY4VBDoIZbNRW83dnZZWogAAGAtJREFU3LZTyFbly6L2YW+yeF/66E3L98+OL4/7WIyGQPehGEcLAh2ERXL8ZXN/mRzf1otWyUnn98+NL4vahzDYWUyb/tGXzfpTMvvF+f3+5XEvi7Hkbr43xThaEOgQ3M3L88w8QAsWyUXn98+ML4v6hyA4srgqz5OWmZb2oBS9edzPYixITX/a9T1sAQIdgmV52rHMIzRnfanEp+P758aXRe1DGOwspk3+ouv758eXx70sxvqL/JxzH4pxvCDQIahOO5Trt8ezo/95niSvvrR8/9z4sqh9CIOdxccztaNuD0rRm8e9LMaCx7Pii30oxvGCQAegPu24m9f9StVgQhatru/3LIv6h33JYvbX9YskOfrg/n7v8rifxVhQnnnuQzGOGAQ6AK6YXCXJm9vNw1U2tLAHMevLov5hX7KY/nVV+Oh0P1q+L4/7WYw5VZ/nPhTjiEGgA6DEZH05V/U0LdJ25fr+mfFlUf8QBEcWV0nuo/VH42co2AwcXx73sxhzVuWo+z4U44hBoAPQ9aOexe0e/Oj7suj+8Kw4srhKSg8tUi/tQSl681izV8VYLC57FfahGEcMAh2ArpjMfuf3IGZ9WXR/eFacl8fKoj0oRW8e6xX3qhi1DO1DMY4YBDoEHQObeZjuwcCnL4vOD8+LncW61ed/7EEpevO4qZfuUTHqn/ahGMcLAh2CakqdY3ZgHqb298+OJ4t6fsPgymJ5tpRfEe9BKfryuJ/FmNF0yu5DMY4XBDoEjps7FtWkkaxF7cHNH74sah/C0J7FovnvQSl687ifxahN8N+HYhwvCHQIituhtduL7+bZ2Oz9eb7I8f2+ZVH7sE9ZfP2lGuHeg1L05nE/i1Gb7r8PxTheEOgg3CsPuClHFZbl42++mN/vaRa1D3uTxVUxMX12YX6/r3ncz2LU+mT3oRhHCwIdhvtsMvXrPEarmL1/mzaqN7fW96HwZlH9EAZXFrNnV1Z3Ru5BKfrzuJfFqE2r2odiHCsIFABgRxAoAMCOIFAAgB1BoAAAO4JAAQB2BIECAOwIAgUA2BEECgCwIwgUAGBHECgAwI4gUACAHUGgAAA7gkABAHYEgcIIuMmeb5S8+uB8YtC3qxfpl4e/3/aJcYvOJ192fwuggUBh77l5kZTM3ltfri+rL5PqoXHX/9GtwHJ5iyK7vwVwgUBh31kmCuZ7exR/JqX62hS46Py++1sAJwgU9pzMn4fvvqd/fcueTfyL9e3sffblw+f0Kj9/CLxPoG4QJ+wAAoX95m7eXJtnutQ1l56A1m/LSNfMv0Sg8GwgUNhvFon6RuCFcQr6eKZ8uyje64NA4dlAoLDXpIZUlXn3Sh9sT89AjReuL5W+0m/54P3Ld7fa8kqV9+XQ/sb5bflmow/DHRpMAAQKe80qMQ2pk5rvd7fGglKF64/V4NLRV4cirzu/rYeu3gx3bDB+ECjsNUt74F3jMXsn7w//7buySFFg1nl6f146WB9nz3pM05PZ9Sfnt3lva/529+7dQ+QgUNhrluXQeivVPKaX7yqJlgqsu0fTP7TBpeL/ZfUidKPntPi/2iYbpOJ96dAKAoW9xivQqqczuxYvukdLFa6qztNKgqZA9eEo/dtVtduVNXEKoAGBwl6zhUBT1v/+x+xupcJ11ni68xwzVeTs9a/qSs7zU4AuECjsNautOyGz3kxrGtPDt/+VqdUh0E0xxHRYXfnr3zKpCbYCgcJeU82Or/jbT9+LgaPEeVdSdrZay++6vofeJdDNzdvyyv/DxvoWgcJWIFDYa4x5oPngjiLQhXqpnS7PzlYX9fhPNrb0rz99d17C53zLr/w17SJQ6AEChf1mqU0ENWc1aV2k6dmqItBlfQtou0A3xZW/qsxKoKWY7Zn6AA0IFPYb7V7468QY3Em/re+Fz+76bM4lU/OVnkxPTG2BKmIsZNkyCp/uYItBLIgVBAp7TnZL0Cwb6lnnnZbGkFIqzSQfTF/fnCfqfM9GoEtnH+hSmeVkn4FW80D1PgIAAwQK+059R6brzsqqP1QZVcrUuP5eXcJ/O6++KJc3ipy9z25UuixONvVvs1NQ7kQCLwgU9p6/zWtD/sH6Unmi8lFxSrnK/j7ZPJ6Xi19/KhRZLq8UeVenerqxv+VeeNgGBAr7z/rPb5vHKlnc//Fl5tbmwUnX6cont5v15xfFZPnqps5yeaXI9edsu8M337WteBoT9ACBAgDsCAIFANgRBAoAsCMIFABgRxAoAMCOIFAAgB1BoAAAO4JAAQB2BIECAOwIAgUA2BEECgCwIwgUAGBHECgAwI4gUACAHUGgAAA7gkABAHYEgQIA7AgCBQDYEQQKALAjCBQAYEcQKADAjiBQAIAdQaAx0LwCvXhDesq37KW9s9df6nWsBZv7qxct7xJ2pOdk/flNv4zamRCgyMWyeP27fA4ezw6+9sxRe8nK8bd5st0RC+Go697VP0IQaAxYwltfVh/LNtYseF226vVVtWT23pteC6vifezbYuVKhiIXWwnULgY/vQXaVbJirMSL0btDq657Vv8oQaAxcDc/1nzweJYcvk+XPHwsG9njeTJ79z1d8HmeFKumKsmXbL69tSVpptdGvxZk5UqI7XNhF8M2G/UUaGfJirFMToY8v7VBoDBZTOEtaj0sk7z1Nwvuz4uoXyRH1WXs0pLJMAK1ciXE9rmwi2EL+gq0s2TF2LLHQg4ECpPFEN7dvG7y6enQqbYg/Xv2S/VvweNZ87czvc3mJj2ZSg6LPr377O+X76vr4awN3Wcdi69ybayS0+t5cvTLIrm4fpFeKX9REjVylW2XNKsoH9KN77KTxdvyCyt1JUdVLjKjLMozvqWZKysHZQHoubw5T5N8b+amFKia13V6Dn30JdvjqlTksnaJXbJNprVDPK230w93mwL4U9IUfZ2kUvTZxn/I+0kPP5gV2HXMRoG56toqePVImg30ghgvCDQGDOEtlLOTh+wL7XQl/3apnjw8eNLbfCz79E42Tf/oSdOoykWzzF6r5If00/HtInmZL2yUZeVqs1K20z4skt/Pq/05U1dypAq0PCVKF13o2xXYxaDlcqn0zyq5KQSqZq/Y5ezHdNXSrsUey52YJVtnWj9EVaDK4ZaZ6y6A66o6Vs6iLzY+XeRf/WJUYOsx2wXmqGu74NUjaTZAoDAedOEprdm1IDtpslbpSi/dYpadx1xnjTHd8nfpdzfz4twqaymPZ8mb9ITkU94kV0lxTpY23pPbTXpGVO3H3mXa2l5/z87milNi5UO68fGXcmNn6mqOlEGkUmf5maa2XUsxaLlMc5Ae2XW+vpqbPFEte8ts7/fnSaHgi416me8o2SrTxiGqAm0Ot8BbAOWPgZakUvRvbtP1szGs+8tcs2pxtR2zs8DMunYUvHIk2gbTAIHGgDJqnjYh65JcX5Dpxb5q70ivaiK5G7QtK3UVp055m14VpzxVd2Nz2mnvstpukf2vfVhUp0dpGi2pNzlSR+ELnS3VBJctOcgtq+ZyWXUOX+i5yeWoLigdmRbSaeOVE+dOylIqFhmHqAq0OdxNuYqnAMrD0pLUi77IXvU7oRSX75hbCkyzpVrwypF4wmqMINAY8ApUHQYpBFouUS/h2tLLefj3P51ng8pp0zn6tVovb0Hry3J3+Xlr1Sm4KJrjst0s9bmadkqsNvgsl+7U1RypAi0zlOdT3a6lGNRcqqeOWm6KXCgLqhTzXBaJLuptHSVbZtp5iEtFpkr+/AWQH66eZFP0p0151xvUxdV6zFaB2XXtKnj9DLTZYBog0BgwL+G3PwNtE6jeB5pdruZclFsc/VR0Ypa+qkgFoLdiRaDtuco0oX2ofJRt4k5dy5Ei0PJyO/1H366lGNrOnoysGdlbaadqi/y0vFafo2TLTJuHqA0iGSXkL4DycNUkOwSqFlfLMTsKzK5rV8GrR6JuMA0QaAw8sQ/UmhJjjeonyezV738tNsqGcJOsm61sQY9neguvLiotgRq5qq1TWapZqvjDnbqWI3Ui/SI1wtLOVUsx6DJpzk+trGkLdIGumsEreyfNabGR6PYCdReA8ntRJ9kUfdEt2whUK67WY7YFatW1q+C1mlY2mAYINAYM4akDwassmD2j8B6Bpk440a5B139+W51bnZgndq0CtXK13RmoM3U9R6pA03+Lha7uONco/E5noOo4zuNZNu6tDvWbJVsLdKczUHfxus9AWwSqF5fvmHX0unYVvFHT9QbTAIHGQPs80KLHq3seqE+gVdNKz1GaHrNPRa/biX1i1yZQM1f+PtBsC2fqeo5UgaY5/3u+H9c8A9c8ULX/bpc+0Oyk998ulc5Vu2S1yVUb+9xXPdy6fLoLoKUPtEWgenH5jtlCqWtXwds1XWwwDRBoDLTfiVTMN1HujnHciXR/uZ1AV9mJRdXKyyGNQl3HZS+Z1orNZmXlqmsU/vi22tiVupYjTaDpOdufqkESZbs6B0Yx6P13J+bfnaPwqUSKKaPJD3PlpNMu2eaS3zre9aV5uFpRtRZAyyi8R6CrxDjrNo7ZLDC7rt0FXx+JtsE0QKAx0HYvfHabSjXtpL4J/OhrteR1NmL67UqbO+1Ir7huyyYWpomlH46/bOr5hdl66d6yRcXMwg6BmrkqJjE+XCnzQMsP6lRFV+pajspcLKsdljega9s1R6IXgzEJ/He3m5tqfmSdG2UeaJm9ZfZvOQ+06DxUf4CsklU6bps0UgXlszQLgRpzZr0FoM8DrZPsvISviqvtmO0Cs+vaVfDKkWgbTAMEGgPq05Ny9dVjpVXTbp4QVD+N6WO9SX5Xn3rpaaS3Kv/6VLa5nKNivrlyh03yZtMpUCtXHXci/Wuzmit1K0fHt8v6dpryQljdrsIsBi2X5bj5iZGbzjuRik9676FZsrX07DQO/kchUOVwy9LzFED1e6HfidQ2iKQVl++YlQKz69pR8OqR6BtMYVIoAo0BS6DZLcve54E+fM7u6TvMnxzUKdDqhulySkyWUHlf/N/mzaJX+V3XXQK1ctVxL3x6IqTfoq2lrucoz8Wy1tnJxtquQS8GPZc974WvbhKwHxmil+xKyZGSxlWWxqocRFIOd7sCqPqttXvh2wSqFVfXMZsFZte1XfDqkagbIFCIisd/3pt4X7SNZ+wVzaNLnjjmbB/uOArAwx4F1O4gUNiSpeQj5p7GfvujHCqpBlSsOwR6M1GB7lFA7Q4Che1Y/5f9OV/Yb388nuUjKdWkgusnj5hMU6D7FFC7g0BhfOy5P66L3uFygljy5K6+aQp0GiBQGB/77o/socLlQNQngRcfIdD9BYECAOwIAgUA2BEECgCwIwg0BpaJwulmdfhD/UjG9Z9//M3XZmr8THtnWLHG5zfD5cyReLFo+8mT2nOGt+oa7PGe4zPl8evFey2UuTfNE94Od3w+25Zlq74uSnk1iS+Nfu8LXfScrtovLvrW6lhAoDFgCjRpXki+SqqX/FTYr+wZ8Mbl1pfh7o1AqzH0ToEmO76HecucdAq0PY1hBdovLvrW6lhAoNHQNKdVclg/H2hxOC8EWkxafPhoqSCMQLdnYIFW6zoFWn24me9WSDsIVN9xZxr7J9DpgUCjQRXo0Xn9qPLfnqkCdTz2MW6Bzl6UaXYKVHuUaA8Q6NhBoNGgCvT4U/Wk3dnPukDNduR6u3fqqbvzZPaH/GkRh8XDJbSHVpxez5OjX6r0zJWbpOq3ieczJ/OHTKivcd9YTxB5UT9ro97AEOjNi2T27lbbi5qj9L/Z++r1PfmzMay01YdcpGn/pVRjt0BtV+nZ1fZlHn6TPf1ws3KrjiX9u3hClHEJ3xSh9uSVOlPN4/FPnFXh3omRWv1EkSa1/6Dstz60guZwtqjVsYNAo0ET6N/La/jFwV+7z0DdAv193mV6uqhvuNEfm/bDvHldp72yQ6DVA95OjKamP8PuZdPb2GygC/Rfq6WGQMsc5XlIV8pWuGtJ2xDo12X1kOYuga6sng8tu/q+bIH+oD33r1ytKLfiWH7I/66ea+oSqPbsvyZ/5ap5tbqqwr0TPbXm/XdNau+r/d5Z+60PZ5taHTsINBo0gf7jsnzgxcmjJtD1R+vZa/aLGRbZW8Gyp+bO3pcPxy0e3JtuXD4LWEnDXllX20m+i1l2PnStPPc3b2pasupDhNUNNIFmD+wtVtH3Umohy8R6UXo3extUmrHitcPmI4ubMqsfMN8u0PW13QdqPPNY3Zd9+EX2zMNVjqX5u2UQSdtWzd+iyb2rKtw70VIrnqp8nTTvZ1ZesaQdWpWhurT9tTp2EGg0aAK9XeYtIf23Emg1nHxkXlm5BJo1kHST0zIx89URasuwV7YNsqif1am/wsj1Hg/1ZW/5BppA8z+X9l6KHC3K13okzdsqih2paVtlVvRvekbhrXdUqEka+3L8fvxSL2oOVz0WNS2nQLVt1dxXu3DWW/tOlNTKD4umclZN3rVDqzKklranVscOAo0GXaDl+96qa7xGoNat2y6BFq+bVN8Job28TLWJ/RZy2yAZD//+p3PjNe7ma9ZO6s3UDTSBntZHqu9Fe/N68b600vL5ubeZtl5mi6anoG0e6HtrHqiSpLkvW6DH2ltN1VIqj6XJnlug+rZq7qtDuOioCnMn7vf5qQVyUe9XPbSNlQVvrY4dBBoNukDLc6vq3d/1Jbx9GbuFQM3X5/YWaP0yD62ptb/oV93AHoXPW7VToMWaq7pXruqldD8fv7Fm3VPguIRPL19d16L6yy1b9qUJtPXVzdomboHq22r5W9Rl5KoK507cb5Sui7h8iUkpbuXQqgyV9b9NrY4dBBoNukDzlrCsW0NzAmGdF7gEar3WsZ4VddC8f7zAfoGEbZDs/Hf26ve/XppNTU3WeNlZvcFWAs1zVM01WuWO2F6gyjE6+0CX9t0HG91HPoGeqMltJ9BV5aaVNpKmflWJ7rSuQ7sqWgSqpKZ7rkmt3K9LoEUpblWrYweBRoMh0FU2Clxf4jUCtcJ6K4HqZ6A9BVq8y9HuLWs9A9U22F6g6hmoeV7VKdDs+65BpIXjRiTXCZ21L0Ogfc5ATYEq2+oCfTw7vi0S6yHQ1jPQJjV9vwraq1F9tTp2EGg0GALNpzjW5y5PE6jZB9pToFWTSk9nOvtArQaeb2D3geZnmk6Bqn2g6lmjT6Dplj93CDR7Br1Z3LrvW/alCdR5uNax9O0DTXc4+7dizkVrVZg7ae8DVVLT96tglHZ3rY4dBBoNhkDTs44fkwtboC2X8IVb1pdOgZqj8N0CVZPSBLoq3ybeNgpvCTTfQBPo8e2mFo2xl405Cl8cp+NNlI4yy+5+7ZgH6riI16Wn7MvOWJU916SDpXHovUfhsxV+KGb9ugTathMltaUyhKWkVu1XOTQ1Q1vW6thBoNFgCDRr9FmEGwK9nptTeYq102aQTx50C7SY2vdwpUz5q3C+hbxOqnR5/hKhT0nZ1Kr54nqy1iV8uYE+DzSbe1mOWqh7qXvlTvN3Dhe9d8dfNo5Jo+4yWxSdfC0CTTNknk2pSWr7sg5fzZ56uM08Uo9Ay8lJzbZ6/rJ+ylN3VbTtREutmAd6U44u1qkV+9UOrcqQcgnvq9Wxg0CjwRTo3bxsAfo0pvI7/SXw+YVcNlDwP9wCNe5E6haomlSReNlpd/ypWeS6E0mbGV9v4LgT6c1mo+1FeVt6RnEnUpl2vrIuD/1OpLoUCoHW5aR1HhSTK9VNNSer+3Idfpk9/XCLYzndeAR6Z9/FpOc+3WE1MdMWqHsnzjuRikzWqen7zQ+tCq+T8v8tanXsINBoMAWatoTTjSXQVx+Ke2KUs4O/5aZdX2WT7FctAtXvhe8WqJpUmXh5s3Xxdb7IdS+80sCVDfRBpPxm9/yDspcmR9cvzHvhP5hpuwWaftcl0GIcqVWg6r7sw2+yZ9z6Py/uQO8WaFmELffCF9sVp8fOQSTnTtruhVdTa/bbHFpOfTjb1OrYQaDg4vGfJ3B5tSNPOHbBYhN8b1z7Uzh32cn0nun5FBAouFhOYIbJrjzh2AWLTU6g9d1CIjvpSC1GECg4WP+XeBvJE45dstjkBHrdPtq9w046UosRBAqwj0gJdJF0jHb33klnajGCQAH2ESmBfrIfD/OEnXSmFiMIFABgRxAoAMCOIFAAgB1BoAAAO4JAAQB2BIECAOwIAgUA2BEECgCwIwgUAGBHECgAwI4gUACAHUGgAAA7gkABAHYEgQIA7Mj/B6WIWatJ94mlAAAAAElFTkSuQmCC" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
 
 
 
