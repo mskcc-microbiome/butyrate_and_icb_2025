@@ -1,6 +1,6 @@
 --- 
 title: |
-  Extended Figure 2 - Time Bin Sensitivity Analysis
+  Extended Figure 10 
 format:
   html:
     css: styles.css
