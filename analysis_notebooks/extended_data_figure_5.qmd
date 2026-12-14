@@ -130,7 +130,8 @@ c_stat_plot <- ggplot(c_stat_table, aes(x = model, y = c_statistic, fill = outco
   geom_text(aes(label = round(c_statistic, 3)),
             hjust = -0.2,
             size = 3.5) +
-  scale_fill_manual(values = c("PFS" = "#F8766D", "OS" = "#00BFC4")) +
+  #scale_fill_manual(values = c("PFS" = "#F8766D", "OS" = "#00BFC4")) +
+  scale_fill_manual(values = c("PFS" = "#00BFC4", "OS" = "#F8766D")) +
   scale_x_discrete(labels = c(
     "model_clinical_os_acoa"  = "ACoA + ECOG + TMB + NLR",
     "model_clinical_os"       = "ECOG + TMB + NLR",

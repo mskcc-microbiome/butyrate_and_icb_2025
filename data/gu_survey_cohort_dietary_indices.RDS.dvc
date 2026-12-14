@@ -1,0 +1,5 @@
+outs:
+- md5: df76079d0f4093d290a8f59b1df1618d
+  size: 126006
+  hash: md5
+  path: gu_survey_cohort_dietary_indices.RDS

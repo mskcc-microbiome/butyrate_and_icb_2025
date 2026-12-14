@@ -4,6 +4,8 @@ library(gtsummary)
 library(mice)
 library(glmnet)
 library(flextable)
+library(dietaryindex)
+library(survival)
 
 data1=read.csv('data/fiber_data/full_metadata_no_phi.csv', na.strings = c("", "NA"))
 AllMetdata=

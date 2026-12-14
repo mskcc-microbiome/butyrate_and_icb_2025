@@ -14,3 +14,5 @@
 /dietary_cohort_medications.xlsx
 /mrn_and_c1d1_solid_tumor_cohort.csv
 /micom_results.Rdata
+/external_lung_metadata.rds
+/gu_survey_cohort_dietary_indices.RDS
