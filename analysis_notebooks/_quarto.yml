@@ -1,6 +1,9 @@
 project:
   type: website
   output-dir: ../docs
+  
+execute:
+  freeze: auto
 
 website:
   title: "Butyrate, Microbiome and ICB Outcomes"
@@ -71,6 +74,8 @@ website:
             href: extended_table_5.qmd
           - text: "Extended Data Table 6"
             href: extended_table_6.qmd
+          - text: "Extended Data Table 7"
+            href: extended_table_7.qmd
 
 format:
   html:

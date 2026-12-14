@@ -7,7 +7,9 @@ format:
 ---
 
 ```{r}
-#| eval: false
+#| echo: false
+#| warning: false
+#| eval: true
 
 library(tidyverse)
 library(speedyseq)
@@ -39,8 +41,8 @@ ggplot(prod %>% filter(metabolite %in% scfas$metabolite) %>%
   labs(x="Simulated Diet", y="Predicted Flux (mmol/gDW/hr)") + 
   theme(text = element_text(size=16))
 
-ggsave(filename = "figures/rtr-scfa-flux.pdf", width = 5, height=7)
-ggsave(filename = "figures/rtr-scfa-flux.png", width = 5, height=7)
+#ggsave(filename = "figures/rtr-scfa-flux.pdf", width = 5, height=7)
+#ggsave(filename = "figures/rtr-scfa-flux.png", width = 5, height=7)
 
 
 

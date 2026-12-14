@@ -1,0 +1,5 @@
+outs:
+- md5: aa0f34582b8dcaf5ed51ce60c66907f6
+  size: 86990
+  hash: md5
+  path: external_lung_metadata.rds

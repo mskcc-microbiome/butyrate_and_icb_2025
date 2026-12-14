@@ -1,0 +1,11 @@
+--- 
+title: |
+  Extended Data Table 7
+format:
+  html:
+    css: styles.css
+---
+
+
+
+This table is related to the SCFA data which can be found [here](https://github.com/mskcc-microbiome/butyrate_and_icb_2025/tree/main/scfa_data).
