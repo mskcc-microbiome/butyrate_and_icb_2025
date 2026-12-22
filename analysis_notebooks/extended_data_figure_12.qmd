@@ -13,7 +13,7 @@ format:
 #| warning: false
 #| include: false
 #| label: library_data_imports
-#| eval: false
+#| eval: true
 
 library(tidyverse)
 library(ggplot2)
@@ -30,7 +30,7 @@ Dietary fiber intake (DQES v3.2) is available for 31 of the 38 patients. Per-pat
 #| warning: false
 #| echo: false
 #| label: load_data
-#| eval: false
+#| eval: true
 external_sydney_melanoma <- readRDS("../data/external_sydney_melanoma_metadata.rds")
 sydney_diet <- read.delim("../data/sydney_melanoma_diet.tsv")
 external_melanoma_phylo <- readRDS("../data/external_melanoma_phylo.RDS")
@@ -44,7 +44,8 @@ ACoA pathway gene abundance by pathological response in the External University 
 ```{r}
 #| warning: false
 #| label: panel_a
-#| eval: false
+#| eval: true
+#| echo: false
 
 ggplot(external_sydney_melanoma, aes(x = response, y = pyruvate)) +
   geom_boxplot(width = 0.4, outlier.shape = NA, linewidth = 0.6, color = "black") +
@@ -80,7 +81,8 @@ Dietary fiber intake and ACoA pathway gene abundance in the External University 
 ```{r}
 #| warning: false
 #| label: panel_b
-#| eval: false
+#| eval: true
+#| echo: false
 
 sydney_fiber <- external_sydney_melanoma %>%
   inner_join(sydney_diet, by = "sample_id")
@@ -115,7 +117,8 @@ Dietary fiber intake and ACoA pathway gene abundance in the External MDA Melanom
 ```{r}
 #| warning: false
 #| label: panel_c
-#| eval: false
+#| eval: true
+#| echo: false
 
 mda_fiber <- sample_data(external_melanoma_phylo) %>%
   as.matrix() %>%
