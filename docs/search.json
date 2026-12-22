@@ -436,7 +436,7 @@
     "href": "figure_1.html#panel-a",
     "title": "Figure 1 - Cohort Diagram",
     "section": "Panel A",
-    "text": "Panel A\nWe start with some summaries of the cohorts used here:\n\n\nGenito-Urinary Survey Cohort:\n86\nMixed Solid Tumor Cohort:\n147\nExternal Melanoma Cohort:\n157\nExternal RCC Cohort:\n28",
+    "text": "Panel A\nWe start with some summaries of the cohorts used here:\n\n\nCohort A Genito-Urinary Survey Cohort:\n86\nCohort B Mixed Solid Tumor Cohort:\n147\nCohort C External Renal Cell Cancer Cohort:\n28\nCohort D External MD Anderson Melanoma Cohort:\n157\nCohort E External Lung Cancer Cohort Cohort:\n499\nCohort F External University of Sidney Melanoma Cohort:\n38",
     "crumbs": [
       "Main Figures",
       "Figure 1: Cohort Diagram"
