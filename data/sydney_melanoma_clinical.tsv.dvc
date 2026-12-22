@@ -1,0 +1,5 @@
+outs:
+- md5: 758d3e426b25084bd28192ac0f62de58
+  size: 818
+  hash: md5
+  path: sydney_melanoma_clinical.tsv

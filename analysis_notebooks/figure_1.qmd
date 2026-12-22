@@ -28,6 +28,8 @@ gu_cohort_data <- readRDS("../data/gu_survey_cohort.RDS")
 mixed_solid_tumor <- readRDS("../data/mixed_solid_tumor.RDS")
 external_melanoma <- readRDS("../data/external_melanoma_metadata.RDS")
 external_rcc <- readRDS("../data/external_rcc.rds")
+external_sidney <- readRDS("../data/external_sydney_melanoma_metadata.rds")
+external_lung <- readRDS("../data/external_lung_metadata.rds")
 
 #pull out cohorts:
 
@@ -51,10 +53,12 @@ We start with some summaries of the cohorts used here:
 
 cat(
   paste(
-    "Genito-Urinary Survey Cohort:", nrow(gu_cohort_data),
-    "Mixed Solid Tumor Cohort:", nrow(mixed_solid_tumor),
-    "External Melanoma Cohort:", nrow(external_melanoma),
-    "External RCC Cohort:", nrow(external_rcc),
+    "Cohort A Genito-Urinary Survey Cohort:", nrow(gu_cohort_data),
+    "Cohort B Mixed Solid Tumor Cohort:", nrow(mixed_solid_tumor),
+    "Cohort C External Renal Cell Cancer Cohort:", nrow(external_rcc),
+    "Cohort D External MD Anderson Melanoma Cohort:", nrow(external_melanoma),
+    "Cohort E External Lung Cancer Cohort Cohort:", nrow(external_lung),
+    "Cohort F External University of Sidney Melanoma Cohort:", nrow(external_sidney),
     sep = "\n"
   )
 )

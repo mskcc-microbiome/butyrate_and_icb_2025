@@ -1,0 +1,5 @@
+outs:
+- md5: 499236806f20cebc97d49a2ff9acfb5b
+  size: 909
+  hash: md5
+  path: sydney_melanoma_diet.tsv

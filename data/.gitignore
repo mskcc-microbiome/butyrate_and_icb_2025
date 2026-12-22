@@ -16,3 +16,6 @@
 /micom_results.Rdata
 /external_lung_metadata.rds
 /gu_survey_cohort_dietary_indices.RDS
+/external_sydney_melanoma_metadata.rds
+/sydney_melanoma_clinical.tsv
+/sydney_melanoma_diet.tsv

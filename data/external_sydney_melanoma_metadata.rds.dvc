@@ -1,0 +1,5 @@
+outs:
+- md5: a462b035961351573bf2286a84372340
+  size: 2777
+  hash: md5
+  path: external_sydney_melanoma_metadata.rds
